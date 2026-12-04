@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Générateur de CV</title>
+
+  <!-- Polices proposées pour les CV -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Merriweather:wght@300;400;700&family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">     <!-- style de l'application -->
+  <link rel="stylesheet" href="templates.css"> <!-- style des modèles de CV -->
+</head>
+<body>
+
+  <header class="topbar">
+    <h1>Générateur de CV</h1>
+    <div class="topbar-actions">
+      <button class="btn" id="btn-example">Remplir avec l'exemple</button>
+      <button class="btn" id="btn-reset">Tout effacer</button>
+      <button class="btn primary" id="btn-print">Télécharger en PDF</button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <!-- ========== FORMULAIRE ========== -->
+    <aside class="editor">
+
+      <!-- ATS -->
+      <section class="panel ats-panel">
+        <h2>🎯 Optimisation ATS</h2>
+        <p class="hint">Les ATS sont les logiciels qui trient automatiquement les CV. Choisis ton métier et, encore mieux, colle l'offre d'emploi : tu verras les mots-clés à intégrer.</p>
+        <div class="grid2">
+          <label class="full">Métier visé <small id="ats-job-count"></small>
+            <input type="search" id="ats-job-search" placeholder="🔍 Rechercher : data, cyber, pharma, drone…">
+            <select id="ats-job"></select>
+          </label>
+          <label class="full">Offre d'emploi (facultatif, recommandé)
+            <textarea id="ats-offer" rows="4" placeholder="Colle ici le texte de l'annonce…"></textarea>
+          </label>
+        </div>
+        <div id="ats-result"></div>
+      </section>
+
+      <!-- Apparence -->
+      <section class="panel">
+        <h2>Modèle</h2>
+        <div class="tpl-grid" id="template-picker"></div>
+
+        <h2>Couleur</h2>
+        <div class="swatches">
+          <span id="swatches"></span>
+          <input type="color" id="color" class="swatch-custom" title="Couleur personnalisée">
+        </div>
+
+        <div class="grid2">
+          <label class="full">Police
+            <select id="font">
+              <option value="'Inter', sans-serif">Inter (moderne)</option>
+              <option value="'Poppins', sans-serif">Poppins (arrondie)</option>
+              <option value="'Lato', sans-serif">Lato (douce)</option>
+              <option value="'Merriweather', serif">Merriweather (classique)</option>
+              <option value="'Playfair Display', serif">Playfair (élégante)</option>
+            </select>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="show-photo"> Afficher la photo
+          </label>
+          <label>
+            <select id="photo-shape">
+              <option value="round">Photo ronde</option>
+              <option value="square">Photo carrée</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Informations personnelles</h2>
+
+        <div class="photo-row">
+          <div class="photo-thumb" id="photo-thumb"></div>
+          <div class="photo-actions">
+            <label class="btn small file-btn">Choisir une photo
+              <input type="file" id="photo-input" accept="image/*" hidden>
+            </label>
+            <button class="btn small danger" id="photo-remove">Retirer</button>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <label>Prénom <input type="text" data-personal="firstName"></label>
+          <label>Nom <input type="text" data-personal="lastName"></label>
+          <label class="full">Poste / titre <input type="text" data-personal="jobTitle" placeholder="Reprends l'intitulé exact de l'offre"></label>
+          <label>E-mail <input type="email" data-personal="email"></label>
+          <label>Téléphone <input type="tel" data-personal="phone"></label>
+          <label>Ville / adresse <input type="text" data-personal="address"></label>
+          <label>Site web / LinkedIn <input type="text" data-personal="website"></label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Profil</h2>
+        <label>Quelques phrases pour te présenter
+          <textarea id="summary" rows="4"></textarea>
+        </label>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Expériences</h2><button class="btn small" data-add="experiences">+ Ajouter</button></div>
+        <div class="list" data-list="experiences"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Formations</h2><button class="btn small" data-add="education">+ Ajouter</button></div>
+        <div class="list" data-list="education"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Compétences</h2><button class="btn small" data-add="skills">+ Ajouter</button></div>
+        <div class="list" data-list="skills"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Langues</h2><button class="btn small" data-add="languages">+ Ajouter</button></div>
+        <div class="list" data-list="languages"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Centres d'intérêt</h2><button class="btn small" data-add="interests">+ Ajouter</button></div>
+        <div class="list" data-list="interests"></div>
+      </section>
+
+      <p class="privacy">🔒 Tout reste dans ton navigateur : aucune donnée n'est envoyée ni enregistrée.</p>
+    </aside>
+
+    <!-- ========== APERÇU DU CV ========== -->
+    <section class="preview-wrap">
+      <div id="cv" class="cv"></div>
+    </section>
+
+  </main>
+
+  <!-- L'ordre compte : les mots-clés, puis l'analyse ATS, puis l'application -->
+  <script src="jobs.js"></script>
+  <script src="ats.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

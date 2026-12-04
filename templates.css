@@ -1,0 +1,252 @@
+/* ===== Style des modèles de CV =====
+   Chaque modèle a sa classe : .tpl-moderne, .tpl-classique, etc.
+   La couleur et la police choisies arrivent via les variables
+   --accent et --font (définies en JavaScript). */
+
+/* ---------- Base commune à tous les modèles ---------- */
+.cv {
+  --accent: #2563eb;
+  --font: 'Inter', sans-serif;
+  width: 210mm;            /* format A4 */
+  min-height: 297mm;
+  flex-shrink: 0;
+  background: #fff;
+  color: #1f2937;
+  font-family: var(--font);
+  font-size: 10pt;
+  line-height: 1.45;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .12);
+  overflow: hidden;
+}
+.cv h1, .cv h3, .cv h4, .cv p { margin: 0; }
+.cv ul { list-style: none; margin: 0; padding: 0; }
+
+.cv-photo { width: 110px; height: 110px; object-fit: cover; display: block; }
+.cv-photo.round { border-radius: 50%; }
+.cv-photo.square { border-radius: 8px; }
+
+/* Contact */
+.cv-contact li { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 9pt; word-break: break-word; }
+.cv-contact svg { width: 12px; height: 12px; fill: currentColor; flex-shrink: 0; }
+
+/* Expériences / formations */
+.cv-entry { margin-bottom: 11px; break-inside: avoid; }
+.cv-entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.cv-entry h4 { font-size: 10.5pt; font-weight: 700; }
+.cv-org { font-size: 9.5pt; color: #4b5563; }
+.cv-dates { font-size: 8.5pt; color: #6b7280; white-space: nowrap; }
+.cv-desc { margin-top: 3px; font-size: 9.5pt; color: #374151; }
+
+/* Compétences : barres */
+.cv-skill { margin-bottom: 7px; font-size: 9pt; }
+.cv-bar { height: 5px; margin-top: 3px; border-radius: 3px; background: rgba(0, 0, 0, .1); overflow: hidden; }
+.cv-bar span { display: block; height: 100%; background: var(--accent); }
+
+/* Compétences : points */
+.cv-skill-dots { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 9pt; }
+.dots { display: flex; gap: 3px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: #e5e7eb; }
+.dots i.on { background: var(--accent); }
+
+/* Langues */
+.cv-lang { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-size: 9pt; }
+.cv-lang em { font-style: normal; opacity: .75; }
+
+/* Étiquettes et puces */
+.cv-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.cv-tags span { padding: 2px 9px; border-radius: 999px; font-size: 8.5pt; border: 1px solid var(--accent); color: var(--accent); }
+.cv-list li { font-size: 9pt; margin-bottom: 3px; }
+.cv-list li::before { content: '•'; color: var(--accent); margin-right: 6px; }
+
+
+/* ---------- Modèle MODERNE : colonne latérale colorée ---------- */
+.tpl-moderne { display: grid; grid-template-columns: 72mm 1fr; }
+
+.tpl-moderne .side { background: var(--accent); color: #fff; padding: 30px 22px; min-height: 297mm; }
+.tpl-moderne .side .cv-photo { margin: 0 auto 10px; border: 4px solid rgba(255, 255, 255, .35); }
+.tpl-moderne .side h3 {
+  font-size: 10pt; text-transform: uppercase; letter-spacing: .12em;
+  border-bottom: 1px solid rgba(255, 255, 255, .35);
+  padding-bottom: 5px; margin: 18px 0 10px;
+}
+.tpl-moderne .side .cv-bar { background: rgba(255, 255, 255, .25); }
+.tpl-moderne .side .cv-bar span { background: #fff; }
+.tpl-moderne .side .cv-tags span { border-color: rgba(255, 255, 255, .6); color: #fff; }
+
+.tpl-moderne .main { padding: 36px 30px; }
+.tpl-moderne .cv-name { font-size: 24pt; font-weight: 700; line-height: 1.1; color: #111827; }
+.tpl-moderne .cv-job { font-size: 12pt; font-weight: 600; color: var(--accent); margin: 4px 0 8px; }
+.tpl-moderne .main h3 {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11pt; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--accent); margin: 18px 0 10px;
+}
+.tpl-moderne .main h3::after { content: ''; flex: 1; height: 2px; background: var(--accent); opacity: .25; }
+
+
+/* ---------- Modèle CLASSIQUE : sobre, une colonne ---------- */
+.tpl-classique { padding: 38px 46px; }
+.tpl-classique .head {
+  display: flex; align-items: center; gap: 24px;
+  padding-bottom: 16px; margin-bottom: 4px;
+  border-bottom: 3px double var(--accent);
+}
+.tpl-classique .head .cv-photo { width: 92px; height: 92px; }
+.tpl-classique .cv-name { font-size: 24pt; font-weight: 700; color: #111827; }
+.tpl-classique .cv-job { font-size: 12pt; font-style: italic; color: var(--accent); margin-top: 2px; }
+.tpl-classique .cv-contact { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; }
+.tpl-classique .cv-contact li { margin: 0; }
+.tpl-classique h3 {
+  font-size: 12.5pt; font-variant: small-caps; letter-spacing: .05em;
+  color: var(--accent);
+  border-bottom: 1px solid #d1d5db;
+  padding-bottom: 4px; margin: 18px 0 10px;
+}
+.tpl-classique .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+
+
+/* ---------- Modèle MINIMALISTE : beaucoup d'air, titres à gauche ---------- */
+.tpl-minimaliste { padding: 50px 54px; }
+.tpl-minimaliste .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 26px; }
+.tpl-minimaliste .head .cv-photo { width: 96px; height: 96px; }
+.tpl-minimaliste .cv-name { font-size: 28pt; font-weight: 300; line-height: 1.1; color: #111827; }
+.tpl-minimaliste .cv-name strong { font-weight: 700; }
+.tpl-minimaliste .cv-job { font-size: 10.5pt; text-transform: uppercase; letter-spacing: .12em; color: #6b7280; margin-top: 6px; }
+.tpl-minimaliste .cv-contact { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 14px; color: #4b5563; }
+.tpl-minimaliste .cv-contact li { margin: 0; }
+.tpl-minimaliste .row { display: grid; grid-template-columns: 36mm 1fr; gap: 20px; padding: 16px 0; border-top: 1px solid #e5e7eb; }
+.tpl-minimaliste .row h3 { font-size: 8.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: .15em; color: var(--accent); padding-top: 2px; }
+
+
+/* ---------- Modèle CRÉATIF : bandeau en biais + encadré ---------- */
+.tpl-creatif .banner {
+  position: relative;
+  background: var(--accent); color: #fff;
+  padding: 38px 40px 64px;
+  clip-path: polygon(0 0, 100% 0, 100% 80%, 0 100%);
+}
+.tpl-creatif .banner.has-photo { padding-right: 190px; }
+.tpl-creatif .banner .cv-photo { position: absolute; top: 30px; right: 40px; width: 120px; height: 120px; border: 4px solid rgba(255, 255, 255, .85); }
+.tpl-creatif .cv-name { font-size: 26pt; font-weight: 700; line-height: 1.1; }
+.tpl-creatif .cv-job { font-size: 12pt; opacity: .9; margin-top: 4px; }
+.tpl-creatif .banner .cv-contact { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 14px; }
+.tpl-creatif .banner .cv-contact li { margin: 0; }
+
+.tpl-creatif .body { display: grid; grid-template-columns: 1fr 62mm; gap: 26px; padding: 6px 40px 36px; }
+.tpl-creatif h3 {
+  display: inline-block;
+  font-size: 12.5pt; font-weight: 700;
+  margin: 16px 0 10px; padding: 0 4px;
+  background: linear-gradient(transparent 60%, color-mix(in srgb, var(--accent) 30%, transparent) 60%);
+}
+.tpl-creatif .cv-entry { border-left: 3px solid var(--accent); padding-left: 12px; }
+.tpl-creatif .aside { background: #f8fafc; border-radius: 12px; padding: 4px 16px 16px; margin-top: 12px; align-self: start; }
+
+/* Emplacement photo vide (visible à l'écran, masqué dans le PDF) */
+.cv-photo.placeholder { display: flex; align-items: flex-end; justify-content: center; overflow: hidden; background: #e5e7eb; }
+.cv-photo.placeholder svg { width: 72%; fill: #9ca3af; }
+
+
+/* ---------- Modèle SIMPLE (ATS) : texte brut, une colonne ---------- */
+.tpl-ats { padding: 42px 50px; color: #111827; }
+.tpl-ats .head { display: flex; align-items: center; gap: 20px; margin-bottom: 6px; }
+.tpl-ats .head .cv-photo { width: 84px; height: 84px; }
+.tpl-ats .cv-name { font-size: 22pt; font-weight: 700; }
+.tpl-ats .cv-job { font-size: 12pt; font-weight: 600; color: var(--accent); margin-top: 2px; }
+.tpl-ats .contact-line { font-size: 9.5pt; color: #374151; margin-top: 6px; white-space: pre-wrap; }
+.tpl-ats h3 {
+  font-size: 11pt; text-transform: uppercase; letter-spacing: .06em;
+  border-bottom: 1.5px solid var(--accent);
+  padding-bottom: 3px; margin: 16px 0 8px;
+}
+
+
+/* ---------- Modèle ÉLÉGANT : centré, lignes fines ---------- */
+.tpl-elegant { padding: 44px 56px; }
+.tpl-elegant .head { text-align: center; }
+.tpl-elegant .head .cv-photo { width: 100px; height: 100px; margin: 0 auto 14px; }
+.tpl-elegant .cv-name { font-size: 25pt; font-weight: 400; letter-spacing: .16em; text-transform: uppercase; color: #111827; }
+.tpl-elegant .cv-job { font-size: 10pt; letter-spacing: .25em; text-transform: uppercase; color: var(--accent); margin-top: 6px; }
+.tpl-elegant .cv-contact {
+  display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 18px;
+  margin-top: 14px; padding: 8px 0;
+  border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb;
+}
+.tpl-elegant .cv-contact li { margin: 0; }
+.tpl-elegant h3 {
+  display: flex; align-items: center; gap: 14px;
+  font-size: 10pt; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--accent); margin: 22px 0 12px;
+}
+.tpl-elegant h3::before, .tpl-elegant h3::after { content: ''; flex: 1; height: 1px; background: var(--accent); opacity: .4; }
+.tpl-elegant .center { text-align: center; }
+.tpl-elegant .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+
+
+/* ---------- Modèle CHRONOLOGIE : frise verticale ---------- */
+.tpl-chronologie { padding: 40px 46px; }
+.tpl-chronologie .head { display: flex; align-items: center; gap: 22px; padding-bottom: 18px; border-bottom: 4px solid var(--accent); }
+.tpl-chronologie .head .cv-photo { width: 96px; height: 96px; }
+.tpl-chronologie .cv-name { font-size: 24pt; font-weight: 700; color: #111827; }
+.tpl-chronologie .cv-job { font-size: 12pt; font-weight: 600; color: var(--accent); margin-top: 2px; }
+.tpl-chronologie .cv-contact { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; }
+.tpl-chronologie .cv-contact li { margin: 0; }
+.tpl-chronologie h3 { font-size: 12pt; font-weight: 700; color: var(--accent); margin: 18px 0 12px; }
+.tpl-chronologie .timeline {
+  margin-left: 6px; padding-left: 22px;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.tpl-chronologie .timeline .cv-entry { position: relative; }
+.tpl-chronologie .timeline .cv-entry::before {
+  content: ''; position: absolute; left: -30px; top: 3px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: #fff; border: 2px solid var(--accent);
+}
+.tpl-chronologie .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+
+
+/* ---------- Modèle SOMBRE : colonne foncée ---------- */
+.tpl-sombre { display: grid; grid-template-columns: 70mm 1fr; }
+.tpl-sombre .side { background: #1f2937; color: #e5e7eb; padding: 30px 22px; min-height: 297mm; }
+.tpl-sombre .side .cv-photo { margin: 0 auto 10px; border: 3px solid var(--accent); }
+.tpl-sombre .side h3 {
+  font-size: 10pt; text-transform: uppercase; letter-spacing: .12em; color: #fff;
+  margin: 20px 0 10px; padding-left: 8px; border-left: 3px solid var(--accent);
+}
+.tpl-sombre .side .cv-bar { background: rgba(255, 255, 255, .15); }
+.tpl-sombre .side .cv-bar span { background: color-mix(in srgb, var(--accent) 70%, white); }
+.tpl-sombre .side .cv-tags span { border-color: rgba(255, 255, 255, .4); color: #e5e7eb; }
+.tpl-sombre .main { padding: 36px 30px; }
+.tpl-sombre .cv-name { font-size: 26pt; font-weight: 800; line-height: 1.1; color: #111827; }
+.tpl-sombre .cv-job { display: inline-block; margin: 8px 0 4px; padding: 2px 10px; border-radius: 4px; background: var(--accent); color: #fff; font-size: 10.5pt; }
+.tpl-sombre .main h3 { display: inline-block; font-size: 12pt; font-weight: 700; color: #111827; margin: 18px 0 10px; padding-bottom: 3px; border-bottom: 2px solid var(--accent); }
+
+
+/* ---------- Modèle BANDEAU : en-tête teinté + colonne à droite ---------- */
+.tpl-bandeau .top {
+  display: flex; align-items: center; gap: 24px;
+  padding: 32px 40px;
+  background: color-mix(in srgb, var(--accent) 12%, white);
+  border-bottom: 4px solid var(--accent);
+}
+.tpl-bandeau .top .cv-photo { width: 104px; height: 104px; border: 3px solid #fff; }
+.tpl-bandeau .top-text { flex: 1; }
+.tpl-bandeau .cv-name { font-size: 26pt; font-weight: 700; line-height: 1.1; color: #111827; }
+.tpl-bandeau .cv-job { font-size: 12pt; font-weight: 600; color: var(--accent); margin-top: 4px; }
+.tpl-bandeau .top .cv-contact { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 18px; margin-top: 10px; }
+.tpl-bandeau .top .cv-contact li { margin: 0; }
+.tpl-bandeau .body { display: grid; grid-template-columns: 1fr 60mm; gap: 28px; padding: 8px 40px 36px; }
+.tpl-bandeau h3 { font-size: 11.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin: 18px 0 10px; }
+.tpl-bandeau .aside { border-left: 1px solid #e5e7eb; padding-left: 20px; }
+
+
+/* ---------- Modèle COLONNE DROITE : colonne teintée à droite ---------- */
+.tpl-colonne { display: grid; grid-template-columns: 1fr 66mm; }
+.tpl-colonne .main { padding: 38px 28px 36px 40px; }
+.tpl-colonne .side { background: color-mix(in srgb, var(--accent) 9%, white); padding: 36px 22px; min-height: 297mm; }
+.tpl-colonne .side .cv-photo { width: 120px; height: 120px; margin: 0 auto 8px; }
+.tpl-colonne .cv-name { font-size: 25pt; font-weight: 700; line-height: 1.1; color: #111827; }
+.tpl-colonne .cv-job { font-size: 12pt; color: var(--accent); margin-top: 4px; }
+.tpl-colonne h3 { font-size: 10.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); margin: 18px 0 10px; }
+.tpl-colonne .main .cv-entry { padding-bottom: 10px; border-bottom: 1px dashed #e5e7eb; }
+.tpl-colonne .main .cv-entry:last-child { border-bottom: none; }

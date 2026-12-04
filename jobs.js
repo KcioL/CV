@@ -1,0 +1,235 @@
+// ===== Base de mots-clés par métier, classés par domaine =====
+// Les ATS (logiciels de tri des CV) cherchent ces termes dans le texte.
+// Pour ajouter un métier : une ligne 'Nom du métier': [mots-clés] dans le bon domaine.
+// Pour ajouter un domaine : un nouveau bloc 'Nom du domaine': { ... }.
+
+const JOB_DOMAINS = {
+
+  'Data & Intelligence artificielle': {
+    'Data analyst': ['SQL', 'Python', 'Excel', 'Power BI', 'Tableau', 'Pandas', 'Statistiques', 'Visualisation de données', 'Tableaux de bord', 'KPI', 'Nettoyage de données', 'Reporting', 'Analyse de données', 'Google Analytics', 'Esprit d’analyse'],
+    'Data scientist': ['Python', 'R', 'Machine learning', 'Deep learning', 'Scikit-learn', 'TensorFlow', 'PyTorch', 'Pandas', 'NumPy', 'Statistiques', 'Modélisation', 'Feature engineering', 'NLP', 'SQL', 'Jupyter', 'Data visualisation', 'A/B testing', 'Séries temporelles'],
+    'Data engineer': ['Python', 'SQL', 'Spark', 'Airflow', 'ETL', 'ELT', 'Data pipeline', 'Kafka', 'dbt', 'Snowflake', 'BigQuery', 'Databricks', 'Data lake', 'Data warehouse', 'AWS', 'GCP', 'Azure', 'Docker', 'Scala'],
+    'Analytics engineer': ['dbt', 'SQL', 'Modélisation de données', 'Data warehouse', 'Snowflake', 'BigQuery', 'Looker', 'Git', 'Tests de données', 'Documentation', 'Python', 'Data quality', 'Star schema'],
+    'Machine learning engineer': ['Python', 'Machine learning', 'Deep learning', 'PyTorch', 'TensorFlow', 'MLOps', 'Déploiement de modèles', 'Docker', 'Kubernetes', 'API', 'FastAPI', 'MLflow', 'Optimisation', 'Cloud', 'CI/CD'],
+    'MLOps engineer': ['MLOps', 'MLflow', 'Kubeflow', 'Docker', 'Kubernetes', 'CI/CD', 'Monitoring de modèles', 'Python', 'Terraform', 'AWS SageMaker', 'Vertex AI', 'Feature store', 'Versioning', 'Automatisation'],
+    'Ingénieur IA générative / LLM': ['LLM', 'IA générative', 'Prompt engineering', 'RAG', 'LangChain', 'Embeddings', 'Bases vectorielles', 'Fine-tuning', 'Python', 'API', 'Hugging Face', 'Évaluation de modèles', 'NLP', 'Agents IA'],
+    'Ingénieur NLP': ['NLP', 'Traitement automatique du langage', 'Transformers', 'Hugging Face', 'spaCy', 'Python', 'PyTorch', 'Classification de texte', 'Extraction d’entités', 'Embeddings', 'LLM', 'Annotation de données'],
+    'Ingénieur computer vision': ['Computer vision', 'Vision par ordinateur', 'OpenCV', 'Deep learning', 'CNN', 'PyTorch', 'Détection d’objets', 'Segmentation', 'YOLO', 'Traitement d’images', 'Python', 'C++', 'Edge AI'],
+    'Consultant BI / Développeur BI': ['Business Intelligence', 'Power BI', 'Tableau', 'Qlik', 'SQL', 'DAX', 'ETL', 'Talend', 'SSIS', 'Data warehouse', 'Modélisation', 'Tableaux de bord', 'Recueil des besoins', 'KPI'],
+    'Data architect': ['Architecture de données', 'Modélisation de données', 'Data warehouse', 'Data lake', 'Data mesh', 'Cloud', 'Gouvernance des données', 'SQL', 'NoSQL', 'Sécurité des données', 'Urbanisation', 'Snowflake', 'Azure'],
+    'Data steward / Data governance': ['Gouvernance des données', 'Qualité des données', 'Data catalog', 'Métadonnées', 'Référentiel', 'RGPD', 'Data lineage', 'Collibra', 'Master Data Management', 'Documentation', 'Conduite du changement'],
+    'Data analyst marketing': ['SQL', 'Google Analytics', 'GA4', 'Looker Studio', 'Attribution', 'Segmentation client', 'Cohortes', 'A/B testing', 'Python', 'Excel', 'KPI', 'Taux de conversion', 'Tableaux de bord'],
+    'Bioinformaticien': ['Bioinformatique', 'Python', 'R', 'Génomique', 'Séquençage NGS', 'Pipeline d’analyse', 'Linux', 'Bash', 'Snakemake', 'Nextflow', 'Biostatistiques', 'Bases de données biologiques'],
+    'Data scientist santé / Biostatisticien': ['Biostatistiques', 'R', 'SAS', 'Python', 'Essais cliniques', 'Analyse de survie', 'Épidémiologie', 'Plan d’analyse statistique', 'Données de santé', 'Modèles mixtes', 'CDISC'],
+    'Analyste quantitatif (quant)': ['Mathématiques financières', 'Python', 'C++', 'Pricing', 'Produits dérivés', 'Modélisation stochastique', 'Monte Carlo', 'Gestion des risques', 'Statistiques', 'Séries temporelles', 'Backtesting'],
+  },
+
+  'Développement & Tech': {
+    'Développeur web': ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'React', 'Node.js', 'API REST', 'Git', 'SQL', 'Responsive design', 'Tests unitaires', 'Méthode agile', 'Scrum', 'Accessibilité', 'Performance web', 'Travail en équipe'],
+    'Développeur front-end': ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'React', 'Vue.js', 'Angular', 'Next.js', 'Tailwind', 'Responsive design', 'Accessibilité', 'Tests', 'Git', 'Figma', 'Performance web'],
+    'Développeur back-end': ['Node.js', 'Java', 'Spring', 'Python', 'Django', 'PHP', 'Symfony', 'API REST', 'GraphQL', 'SQL', 'PostgreSQL', 'MongoDB', 'Docker', 'Tests unitaires', 'Microservices', 'Sécurité'],
+    'Développeur full-stack': ['JavaScript', 'TypeScript', 'React', 'Node.js', 'API REST', 'SQL', 'NoSQL', 'Docker', 'Git', 'CI/CD', 'Cloud', 'Tests', 'Méthode agile', 'Architecture'],
+    'Développeur mobile': ['Swift', 'Kotlin', 'Flutter', 'React Native', 'iOS', 'Android', 'API REST', 'Firebase', 'UI mobile', 'Publication App Store', 'Google Play', 'Tests', 'Git'],
+    'Développeur jeux vidéo': ['Unity', 'Unreal Engine', 'C#', 'C++', 'Gameplay', 'Moteur physique', 'Shaders', 'Optimisation', 'Game design', 'Multijoueur', 'Git', 'Prototypage'],
+    'Développeur embarqué': ['C', 'C++', 'Systèmes embarqués', 'Microcontrôleurs', 'RTOS', 'Linux embarqué', 'ARM', 'Protocoles de communication', 'I2C', 'SPI', 'CAN', 'Électronique', 'Débogage'],
+    'Développeur blockchain': ['Blockchain', 'Solidity', 'Ethereum', 'Smart contracts', 'Web3', 'DeFi', 'Hardhat', 'Sécurité', 'Audit de smart contracts', 'JavaScript', 'Rust', 'Cryptographie'],
+    'Ingénieur DevOps': ['DevOps', 'CI/CD', 'Docker', 'Kubernetes', 'Terraform', 'Ansible', 'GitLab CI', 'Jenkins', 'AWS', 'Azure', 'Linux', 'Monitoring', 'Prometheus', 'Grafana', 'Infrastructure as Code'],
+    'Ingénieur SRE': ['SRE', 'Fiabilité', 'Observabilité', 'SLO', 'Monitoring', 'Incident management', 'Kubernetes', 'Linux', 'Automatisation', 'Python', 'Go', 'Post-mortem', 'Astreinte'],
+    'Ingénieur cloud': ['AWS', 'Azure', 'Google Cloud', 'Architecture cloud', 'Migration cloud', 'Terraform', 'Kubernetes', 'Réseau', 'IAM', 'Sécurité cloud', 'FinOps', 'Serverless'],
+    'Administrateur systèmes et réseaux': ['Linux', 'Windows Server', 'Active Directory', 'Réseau', 'TCP/IP', 'VMware', 'Virtualisation', 'Sauvegarde', 'Pare-feu', 'VPN', 'Supervision', 'Scripting', 'PowerShell'],
+    'Technicien support informatique': ['Support utilisateurs', 'Helpdesk', 'Ticketing', 'Windows', 'Active Directory', 'Office 365', 'Réseau', 'TCP/IP', 'Diagnostic', 'Installation de postes', 'Dépannage', 'Documentation', 'ITIL', 'Pédagogie', 'Réactivité'],
+    'Testeur / QA engineer': ['Tests fonctionnels', 'Tests automatisés', 'Selenium', 'Cypress', 'Playwright', 'Plan de tests', 'Cahier de recette', 'Jira', 'Tests de non-régression', 'API testing', 'Postman', 'ISTQB'],
+    'Architecte logiciel': ['Architecture logicielle', 'Microservices', 'Design patterns', 'Cloud', 'API', 'Scalabilité', 'Sécurité', 'DDD', 'Event-driven', 'Revue de code', 'Documentation technique', 'Leadership technique'],
+    'Product owner': ['Product owner', 'Backlog', 'User stories', 'Scrum', 'Méthode agile', 'Priorisation', 'Jira', 'Recette', 'Sprint', 'Roadmap', 'Besoins utilisateurs', 'Critères d’acceptation'],
+    'Product manager': ['Product management', 'Roadmap produit', 'Discovery', 'Vision produit', 'KPI', 'Priorisation', 'Recherche utilisateur', 'Go-to-market', 'A/B testing', 'Analyse de données', 'Méthode agile', 'Leadership'],
+    'Scrum master': ['Scrum', 'Méthode agile', 'Facilitation', 'Cérémonies agiles', 'Rétrospective', 'Kanban', 'SAFe', 'Coaching d’équipe', 'Amélioration continue', 'Jira', 'Servant leadership'],
+    'Intégrateur no-code / low-code': ['No-code', 'Low-code', 'Bubble', 'Webflow', 'Make', 'Zapier', 'Airtable', 'Automatisation', 'API', 'Notion', 'Prototypage', 'Recueil des besoins'],
+  },
+
+  'Cybersécurité': {
+    'Analyste SOC': ['SOC', 'SIEM', 'Splunk', 'QRadar', 'Détection d’incidents', 'Réponse à incident', 'EDR', 'Analyse de logs', 'Threat intelligence', 'MITRE ATT&CK', 'Triage', 'Astreinte'],
+    'Pentester': ['Tests d’intrusion', 'Pentest', 'OWASP', 'Burp Suite', 'Metasploit', 'Nmap', 'Kali Linux', 'Audit de sécurité', 'Exploitation de vulnérabilités', 'Rapport d’audit', 'Red team', 'OSCP'],
+    'Ingénieur cybersécurité': ['Cybersécurité', 'Sécurité des systèmes', 'Pare-feu', 'IAM', 'Chiffrement', 'Gestion des vulnérabilités', 'Durcissement', 'ISO 27001', 'Cloud security', 'PKI', 'Analyse de risques'],
+    'Analyste GRC / Conformité cyber': ['GRC', 'ISO 27001', 'EBIOS RM', 'Analyse de risques', 'PSSI', 'Audit', 'Conformité', 'RGPD', 'NIS2', 'DORA', 'Politiques de sécurité', 'Sensibilisation'],
+    'Analyste forensique': ['Forensique', 'Investigation numérique', 'Analyse de malware', 'Reverse engineering', 'Réponse à incident', 'Volatility', 'Analyse mémoire', 'Chaîne de preuve', 'Timeline', 'Rapport d’investigation'],
+    'RSSI': ['RSSI', 'Stratégie de sécurité', 'PSSI', 'Gouvernance', 'Gestion des risques', 'ISO 27001', 'Plan de continuité', 'Budget', 'Comité de direction', 'Conformité réglementaire', 'Sensibilisation', 'Management'],
+  },
+
+  'Design & Création': {
+    'Graphiste / UI designer': ['Figma', 'Photoshop', 'Illustrator', 'InDesign', 'UI design', 'UX design', 'Maquettes', 'Wireframes', 'Prototypage', 'Identité visuelle', 'Charte graphique', 'Design system', 'Typographie', 'Créativité', 'Sens du détail'],
+    'UX researcher': ['Recherche utilisateur', 'Entretiens utilisateurs', 'Tests utilisateurs', 'Personas', 'Parcours utilisateur', 'Questionnaires', 'Analyse qualitative', 'Card sorting', 'Synthèse', 'Ateliers', 'Accessibilité'],
+    'UX/UI designer': ['UX design', 'UI design', 'Figma', 'Design system', 'Wireframes', 'Prototypage', 'Tests utilisateurs', 'Parcours utilisateur', 'Accessibilité', 'Design thinking', 'Responsive design', 'Ergonomie'],
+    'Motion designer': ['Motion design', 'After Effects', 'Premiere Pro', 'Cinema 4D', 'Animation 2D', 'Animation 3D', 'Storyboard', 'Montage vidéo', 'Habillage graphique', 'Illustrator', 'Créativité'],
+    'Designer 3D': ['Modélisation 3D', 'Blender', '3ds Max', 'Maya', 'Texturing', 'Rendu', 'Substance Painter', 'Éclairage', 'Animation 3D', 'ZBrush', 'Unreal Engine'],
+    'Game designer': ['Game design', 'Level design', 'Gameplay', 'Équilibrage', 'Document de game design', 'Prototypage', 'Unity', 'Unreal Engine', 'Narration', 'Tests de jeu', 'Expérience joueur'],
+    'Monteur vidéo': ['Montage vidéo', 'Premiere Pro', 'Final Cut Pro', 'DaVinci Resolve', 'Étalonnage', 'Mixage son', 'Rythme', 'Habillage', 'Formats réseaux sociaux', 'Dérushage', 'After Effects'],
+    'Photographe': ['Photographie', 'Lightroom', 'Photoshop', 'Retouche photo', 'Éclairage studio', 'Prise de vue', 'Shooting', 'Direction de modèle', 'Packshot', 'Reportage', 'Post-production'],
+    'Illustrateur': ['Illustration', 'Procreate', 'Photoshop', 'Illustrator', 'Dessin', 'Storyboard', 'Character design', 'Édition', 'Couleur', 'Narration visuelle', 'Créativité'],
+    'Architecte d’intérieur': ['Architecture intérieure', 'AutoCAD', 'SketchUp', 'Revit', 'Plans', 'Aménagement d’espace', 'Rendu 3D', 'Choix des matériaux', 'Suivi de chantier', 'Relation client', 'Budget'],
+    'Designer packaging': ['Packaging', 'Illustrator', 'Photoshop', 'Dieline', 'Prépresse', 'Impression', 'Identité de marque', 'Maquettes 3D', 'Matériaux', 'Éco-conception', 'Créativité'],
+  },
+
+  'Marketing & Communication': {
+    'Marketing digital': ['SEO', 'SEA', 'Google Ads', 'Google Analytics', 'Emailing', 'Marketing automation', 'Réseaux sociaux', 'Stratégie de contenu', 'Inbound marketing', 'Taux de conversion', 'KPI', 'Growth', 'A/B testing', 'WordPress', 'Créativité'],
+    'Community manager': ['Réseaux sociaux', 'Instagram', 'LinkedIn', 'TikTok', 'Facebook', 'Ligne éditoriale', 'Calendrier éditorial', 'Création de contenu', 'Canva', 'Modération', 'Engagement', 'Veille', 'Copywriting', 'Statistiques', 'Créativité'],
+    'Growth hacker': ['Growth hacking', 'Acquisition', 'Expérimentation', 'A/B testing', 'Funnel', 'Taux de conversion', 'Automatisation', 'Scraping', 'Emailing', 'SQL', 'Analyse de données', 'Rétention', 'Lead generation'],
+    'Consultant SEO': ['SEO', 'Référencement naturel', 'Audit SEO', 'Netlinking', 'Mots-clés', 'Google Search Console', 'SEMrush', 'Ahrefs', 'Screaming Frog', 'SEO technique', 'Rédaction web', 'Balisage'],
+    'Traffic manager': ['Traffic management', 'Google Ads', 'Meta Ads', 'SEA', 'Social Ads', 'Campagnes payantes', 'Budget média', 'ROAS', 'CPC', 'Taux de conversion', 'Tracking', 'Google Tag Manager'],
+    'Chargé de communication': ['Communication interne', 'Communication externe', 'Plan de communication', 'Rédaction', 'Relations presse', 'Événementiel', 'Réseaux sociaux', 'Supports de communication', 'Canva', 'Newsletter', 'Gestion de projet'],
+    'Rédacteur web / Content manager': ['Rédaction web', 'SEO', 'Content marketing', 'Ligne éditoriale', 'WordPress', 'Copywriting', 'Storytelling', 'Relecture', 'Calendrier éditorial', 'Recherche documentaire', 'Orthographe'],
+    'Attaché de presse': ['Relations presse', 'Communiqué de presse', 'Dossier de presse', 'Fichier presse', 'Relations médias', 'Revue de presse', 'Événements presse', 'Influence', 'Rédaction', 'Réseau'],
+    'Chargé de marketing d’influence': ['Marketing d’influence', 'Influenceurs', 'Campagnes', 'Négociation', 'Brief créatif', 'Instagram', 'TikTok', 'YouTube', 'Suivi de performance', 'Contrats', 'Veille'],
+    'CRM manager': ['CRM', 'Marketing automation', 'Emailing', 'Segmentation', 'Fidélisation', 'Salesforce Marketing Cloud', 'HubSpot', 'Brevo', 'Parcours client', 'A/B testing', 'Délivrabilité', 'KPI'],
+    'Brand manager / Chef de produit': ['Brand management', 'Stratégie de marque', 'Plan marketing', 'Lancement de produit', 'Études de marché', 'Positionnement', 'P&L', 'Agences', 'Packaging', 'Analyse concurrentielle', 'Trade marketing'],
+    'Chargé d’études marketing': ['Études de marché', 'Questionnaires', 'Études qualitatives', 'Études quantitatives', 'Analyse de données', 'SPSS', 'Excel', 'Focus groups', 'Synthèse', 'Recommandations', 'Veille'],
+  },
+
+  'Commerce & Vente': {
+    'Commercial / Business developer': ['Prospection', 'Négociation', 'Développement commercial', 'Fidélisation', 'CRM', 'Salesforce', 'Objectifs commerciaux', 'Chiffre d’affaires', 'Portefeuille clients', 'B2B', 'Closing', 'Relation client', 'Veille concurrentielle', 'Prise de rendez-vous', 'Persuasion'],
+    'Vendeur / Conseiller de vente': ['Vente', 'Conseil client', 'Accueil client', 'Encaissement', 'Mise en rayon', 'Merchandising', 'Objectifs de vente', 'Fidélisation', 'Gestion des stocks', 'Inventaire', 'Relation client', 'Sens du commerce', 'Dynamisme'],
+    'Account manager': ['Account management', 'Gestion de comptes clés', 'Upsell', 'Cross-sell', 'Fidélisation', 'Négociation', 'CRM', 'Renouvellement', 'Relation client', 'Chiffre d’affaires', 'B2B', 'Reporting'],
+    'Customer success manager': ['Customer success', 'Onboarding client', 'Rétention', 'Churn', 'NPS', 'Satisfaction client', 'SaaS', 'Upsell', 'Formation client', 'HubSpot', 'Relation client', 'KPI'],
+    'Ingénieur d’affaires': ['Ingénieur d’affaires', 'Développement commercial', 'Avant-vente', 'Réponse aux appels d’offres', 'Négociation', 'Grands comptes', 'Solutions techniques', 'Chiffrage', 'B2B', 'Closing', 'Portefeuille clients'],
+    'Sales development representative (SDR)': ['Prospection', 'Cold calling', 'Cold emailing', 'LinkedIn Sales Navigator', 'Qualification de leads', 'Prise de rendez-vous', 'CRM', 'HubSpot', 'Pipeline', 'Objectifs', 'Persévérance'],
+    'Acheteur': ['Achats', 'Négociation', 'Sourcing', 'Appels d’offres', 'Gestion fournisseurs', 'Contrats', 'Réduction des coûts', 'Supply chain', 'ERP', 'SAP', 'Analyse de la valeur', 'Incoterms'],
+    'Category manager': ['Category management', 'Assortiment', 'Négociation fournisseurs', 'Pricing', 'Analyse des ventes', 'Merchandising', 'Promotions', 'Marge', 'Plan commercial', 'Excel', 'Veille marché'],
+    'Négociateur immobilier': ['Transaction immobilière', 'Prospection', 'Estimation', 'Mandats', 'Visites', 'Négociation', 'Compromis de vente', 'Loi Hoguet', 'Fichier clients', 'Portails immobiliers', 'Relation client'],
+    'Responsable e-commerce': ['E-commerce', 'Shopify', 'PrestaShop', 'Magento', 'Taux de conversion', 'Fiches produits', 'Marketplace', 'Acquisition', 'Logistique', 'Google Analytics', 'Expérience client', 'Chiffre d’affaires'],
+  },
+
+  'Finance, Comptabilité & Gestion': {
+    'Comptable': ['Comptabilité générale', 'Saisie comptable', 'Rapprochement bancaire', 'Bilan', 'Clôture', 'TVA', 'Déclarations fiscales', 'Lettrage', 'Sage', 'Cegid', 'Excel', 'Comptabilité fournisseurs', 'Comptabilité clients', 'Paie', 'Rigueur'],
+    'Contrôleur de gestion': ['Contrôle de gestion', 'Budget', 'Prévisions', 'Reporting', 'Analyse des écarts', 'Tableaux de bord', 'KPI', 'Clôtures mensuelles', 'Excel', 'Power BI', 'SAP', 'Comptabilité analytique', 'Business partner'],
+    'Auditeur financier': ['Audit financier', 'Commissariat aux comptes', 'Normes IFRS', 'Normes comptables', 'Contrôle interne', 'Revue analytique', 'Tests de détail', 'Rapport d’audit', 'Excel', 'Esprit critique', 'Rigueur'],
+    'Analyste financier': ['Analyse financière', 'Modélisation financière', 'Valorisation', 'DCF', 'Excel', 'Due diligence', 'États financiers', 'Business plan', 'Bloomberg', 'Investissement', 'Notes de synthèse'],
+    'Trésorier': ['Trésorerie', 'Cash management', 'Prévisions de trésorerie', 'Relations bancaires', 'Financement', 'Risque de change', 'Placements', 'Kyriba', 'Rapprochement bancaire', 'Excel'],
+    'Gestionnaire de paie': ['Paie', 'Bulletins de salaire', 'DSN', 'Charges sociales', 'Droit du travail', 'Conventions collectives', 'Silae', 'ADP', 'Absences', 'Soldes de tout compte', 'Confidentialité', 'Rigueur'],
+    'Analyste crédit / risques': ['Analyse crédit', 'Risque de crédit', 'Scoring', 'Bâle III', 'Analyse financière', 'Notation', 'Recouvrement', 'Modélisation', 'Excel', 'SAS', 'Reporting réglementaire'],
+    'Actuaire': ['Actuariat', 'Provisionnement', 'Tarification', 'Solvabilité II', 'IFRS 17', 'Modélisation', 'R', 'Python', 'SAS', 'Statistiques', 'Assurance', 'Gestion actif-passif'],
+    'Chargé de conformité (compliance)': ['Conformité', 'Compliance', 'LCB-FT', 'KYC', 'Lutte anti-blanchiment', 'Contrôle permanent', 'Réglementation bancaire', 'AMF', 'ACPR', 'Sanctions internationales', 'Veille réglementaire'],
+    'Conseiller bancaire': ['Conseil bancaire', 'Portefeuille clients', 'Crédit immobilier', 'Épargne', 'Assurance', 'Placements', 'Ouverture de comptes', 'Objectifs commerciaux', 'Prospection', 'Relation client', 'Conformité'],
+    'Fiscaliste': ['Fiscalité', 'Impôt sur les sociétés', 'TVA', 'Intégration fiscale', 'Prix de transfert', 'Fiscalité internationale', 'Veille fiscale', 'Déclarations fiscales', 'Contrôle fiscal', 'Rédaction'],
+    'Gestionnaire de patrimoine (CGP)': ['Gestion de patrimoine', 'Placements', 'Assurance-vie', 'Fiscalité', 'Succession', 'Investissement immobilier', 'Allocation d’actifs', 'Conseil client', 'Conformité', 'Prospection'],
+  },
+
+  'RH, Juridique & Administratif': {
+    'Chargé RH': ['Recrutement', 'Sourcing', 'Entretiens', 'Onboarding', 'Administration du personnel', 'Paie', 'Droit du travail', 'SIRH', 'Formation', 'GPEC', 'Marque employeur', 'Relations sociales', 'Contrats de travail', 'Écoute', 'Confidentialité'],
+    'Chargé de recrutement / Talent acquisition': ['Recrutement', 'Sourcing', 'Approche directe', 'LinkedIn Recruiter', 'ATS', 'Entretiens', 'Qualification des candidats', 'Marque employeur', 'Rédaction d’annonces', 'Onboarding', 'Relations managers'],
+    'Responsable formation': ['Plan de développement des compétences', 'Ingénierie de formation', 'Organismes de formation', 'OPCO', 'CPF', 'Qualiopi', 'Budget formation', 'Évaluation', 'Entretiens professionnels', 'LMS'],
+    'Juriste d’entreprise': ['Droit des contrats', 'Droit des sociétés', 'Rédaction de contrats', 'Conseil juridique', 'Précontentieux', 'Contentieux', 'Veille juridique', 'Secrétariat juridique', 'Conformité', 'Négociation'],
+    'DPO / Juriste RGPD': ['RGPD', 'Protection des données', 'Registre des traitements', 'AIPD', 'CNIL', 'Privacy by design', 'Sensibilisation', 'Audit', 'Droit du numérique', 'Contrats de sous-traitance', 'Cookies'],
+    'Paralegal': ['Assistance juridique', 'Secrétariat juridique', 'Rédaction d’actes', 'Assemblées générales', 'Recherche juridique', 'Gestion de dossiers', 'Data room', 'Registres', 'Rigueur', 'Confidentialité'],
+    'Assistant administratif': ['Gestion administrative', 'Accueil', 'Standard téléphonique', 'Gestion d’agenda', 'Classement', 'Rédaction de courriers', 'Pack Office', 'Word', 'Excel', 'Outlook', 'Facturation', 'Suivi des dossiers', 'Organisation', 'Polyvalence', 'Discrétion'],
+    'Office manager': ['Office management', 'Services généraux', 'Gestion des fournisseurs', 'Organisation d’événements', 'Onboarding', 'Achats', 'Budget', 'Accueil', 'Gestion des locaux', 'Polyvalence', 'Organisation'],
+    'Assistant de direction': ['Assistanat de direction', 'Gestion d’agenda', 'Organisation de déplacements', 'Préparation de réunions', 'Comptes rendus', 'Rédaction', 'Pack Office', 'Confidentialité', 'Anglais', 'Anticipation'],
+  },
+
+  'Gestion de projet & Conseil': {
+    'Chef de projet': ['Gestion de projet', 'Planning', 'Budget', 'Pilotage', 'Coordination', 'Méthode agile', 'Scrum', 'Jira', 'Gestion des risques', 'Reporting', 'Cahier des charges', 'Comité de pilotage', 'Communication', 'Leadership', 'Parties prenantes'],
+    'PMO': ['PMO', 'Gestion de portefeuille projets', 'Reporting', 'Planning', 'Suivi budgétaire', 'Tableaux de bord', 'MS Project', 'Gouvernance', 'Comité de pilotage', 'Gestion des risques', 'Excel'],
+    'Business analyst': ['Business analysis', 'Recueil des besoins', 'Spécifications fonctionnelles', 'Modélisation des processus', 'BPMN', 'UML', 'User stories', 'Recette', 'SQL', 'Ateliers', 'Conduite du changement'],
+    'Consultant en stratégie': ['Stratégie', 'Analyse de marché', 'Business plan', 'Modélisation financière', 'Benchmark', 'Recommandations', 'PowerPoint', 'Excel', 'Due diligence', 'Synthèse', 'Présentation client'],
+    'Consultant SAP / ERP': ['SAP', 'S/4HANA', 'ERP', 'Paramétrage', 'Intégration', 'Recette', 'Formation utilisateurs', 'Spécifications', 'FI/CO', 'MM', 'SD', 'Migration de données'],
+    'Consultant en organisation': ['Organisation', 'Conduite du changement', 'Optimisation des processus', 'Diagnostic', 'Cartographie', 'Ateliers', 'Lean', 'Transformation', 'Accompagnement', 'Restitution'],
+    'Ingénieur amélioration continue / Lean': ['Lean', 'Six Sigma', 'Amélioration continue', 'Kaizen', '5S', 'VSM', 'SMED', 'Résolution de problèmes', 'Indicateurs de performance', 'Animation d’équipe', 'Green Belt'],
+    'Chef de projet événementiel': ['Événementiel', 'Organisation d’événements', 'Logistique', 'Budget', 'Prestataires', 'Planning', 'Rétroplanning', 'Coordination', 'Salons', 'Séminaires', 'Gestion du stress'],
+  },
+
+  'Santé, Social & Recherche clinique': {
+    'Infirmier': ['Diplôme d’État', 'Soins infirmiers', 'Prise en charge des patients', 'Administration des traitements', 'Dossier de soins', 'Transmissions', 'Hygiène', 'Asepsie', 'Urgences', 'Pansements', 'Prélèvements', 'Éducation thérapeutique', 'Équipe pluridisciplinaire', 'Empathie', 'Gestion du stress'],
+    'Aide-soignant': ['Diplôme d’État', 'Soins d’hygiène', 'Confort du patient', 'Aide à la toilette', 'Aide aux repas', 'Transmissions', 'Prévention des escarres', 'Mobilisation', 'Bientraitance', 'Hygiène', 'EHPAD', 'Écoute', 'Empathie', 'Travail en équipe'],
+    'Pharmacien': ['Dispensation', 'Délivrance d’ordonnances', 'Conseil pharmaceutique', 'Pharmacovigilance', 'Gestion des stocks', 'Préparations', 'Vaccination', 'Interactions médicamenteuses', 'Management d’équipe', 'Réglementation'],
+    'Préparateur en pharmacie': ['Délivrance', 'Ordonnances', 'Conseil client', 'Préparations magistrales', 'Gestion des stocks', 'Tiers payant', 'Parapharmacie', 'LGPI', 'Rigueur', 'Écoute'],
+    'Kinésithérapeute': ['Kinésithérapie', 'Rééducation', 'Bilan kinésithérapique', 'Massage', 'Thérapie manuelle', 'Rééducation respiratoire', 'Traumatologie', 'Neurologie', 'Sport', 'Éducation du patient'],
+    'Orthophoniste': ['Orthophonie', 'Bilan orthophonique', 'Rééducation du langage', 'Troubles des apprentissages', 'Dyslexie', 'Troubles de la déglutition', 'Communication', 'Accompagnement des familles', 'Écoute'],
+    'Psychologue': ['Psychologie clinique', 'Entretiens cliniques', 'Bilans psychologiques', 'Tests psychométriques', 'Accompagnement', 'Psychothérapie', 'TCC', 'Travail en équipe pluridisciplinaire', 'Écoute', 'Éthique'],
+    'Diététicien-nutritionniste': ['Diététique', 'Nutrition', 'Bilan nutritionnel', 'Plans alimentaires', 'Éducation nutritionnelle', 'Pathologies', 'Restauration collective', 'Dénutrition', 'Suivi patient', 'Écoute'],
+    'Manipulateur en radiologie': ['Imagerie médicale', 'Radiologie', 'Scanner', 'IRM', 'Radioprotection', 'Accueil patient', 'Positionnement', 'PACS', 'Hygiène', 'Rigueur'],
+    'Attaché de recherche clinique (ARC)': ['Recherche clinique', 'Essais cliniques', 'Bonnes pratiques cliniques', 'BPC', 'ICH-GCP', 'Monitoring', 'Visites de site', 'CRF', 'eCRF', 'Data management', 'Pharmacovigilance', 'Réglementation'],
+    'Ingénieur biomédical': ['Ingénieur biomédical', 'Dispositifs médicaux', 'Maintenance biomédicale', 'Matériovigilance', 'Achats d’équipements', 'Réglementation MDR', 'Normes ISO 13485', 'Gestion de parc', 'Formation utilisateurs'],
+    'Affaires réglementaires (pharma)': ['Affaires réglementaires', 'AMM', 'Dossier CTD', 'ANSM', 'EMA', 'Variations', 'Pharmacovigilance', 'Veille réglementaire', 'Dispositifs médicaux', 'Rédaction scientifique'],
+    'Éducateur spécialisé': ['Accompagnement éducatif', 'Projet personnalisé', 'Protection de l’enfance', 'Handicap', 'Médiation', 'Écrits professionnels', 'Travail en équipe pluridisciplinaire', 'Animation', 'Écoute', 'Bienveillance'],
+    'Assistant de service social': ['Accompagnement social', 'Accès aux droits', 'Évaluation sociale', 'Insertion', 'Logement', 'Partenariats', 'Écrits professionnels', 'Protection de l’enfance', 'Médiation', 'Écoute'],
+  },
+
+  'Sciences, Industrie & Énergie': {
+    'Ingénieur qualité': ['Qualité', 'ISO 9001', 'Audit qualité', 'Amélioration continue', 'Non-conformités', 'Actions correctives', 'AMDEC', '8D', 'Indicateurs qualité', 'Système de management de la qualité', 'Plan de contrôle'],
+    'Ingénieur R&D': ['R&D', 'Recherche et développement', 'Conception', 'Prototypage', 'Essais', 'Cahier des charges', 'Gestion de projet', 'Innovation', 'Brevets', 'Simulation', 'CAO', 'Veille technologique'],
+    'Technicien de laboratoire': ['Analyses', 'Protocoles', 'Échantillons', 'Bonnes pratiques de laboratoire', 'Chromatographie', 'HPLC', 'Spectrophotométrie', 'Cahier de laboratoire', 'Hygiène et sécurité', 'Rigueur'],
+    'Ingénieur méthodes': ['Méthodes', 'Industrialisation', 'Gammes de fabrication', 'Temps de production', 'Lean manufacturing', 'Amélioration continue', 'Ergonomie des postes', 'CAO', 'ERP', 'Productivité'],
+    'Ingénieur procédés': ['Génie des procédés', 'Optimisation des procédés', 'Bilan matière', 'Mise en service', 'Scale-up', 'Simulation', 'Sécurité des procédés', 'HAZOP', 'Production', 'Amélioration continue'],
+    'Technicien de maintenance': ['Maintenance préventive', 'Maintenance corrective', 'Diagnostic', 'Dépannage', 'Électricité', 'Mécanique', 'Hydraulique', 'Pneumatique', 'Automatisme', 'GMAO', 'Lecture de plans', 'Habilitation électrique', 'Sécurité', 'Autonomie'],
+    'Électricien': ['Installation électrique', 'Câblage', 'Tableau électrique', 'Lecture de schémas', 'Mise en conformité', 'NF C 15-100', 'Habilitation électrique', 'Dépannage', 'Domotique', 'Courants faibles', 'Éclairage', 'Sécurité', 'Autonomie', 'Rigueur'],
+    'Automaticien': ['Automatisme', 'Automates programmables', 'Siemens', 'TIA Portal', 'Schneider', 'Grafcet', 'Supervision', 'SCADA', 'Mise en service', 'Robotique', 'Réseaux industriels', 'Dépannage'],
+    'Roboticien': ['Robotique', 'Programmation de robots', 'ABB', 'Fanuc', 'KUKA', 'ROS', 'Vision industrielle', 'Cobots', 'Mise en service', 'Sécurité machines', 'C++', 'Python'],
+    'Ingénieur en énergies renouvelables': ['Énergies renouvelables', 'Photovoltaïque', 'Éolien', 'Études de faisabilité', 'Dimensionnement', 'PVsyst', 'Raccordement', 'Transition énergétique', 'Suivi de chantier', 'Gestion de projet'],
+    'Ingénieur efficacité énergétique': ['Efficacité énergétique', 'Audit énergétique', 'Thermique du bâtiment', 'CVC', 'Décret tertiaire', 'ISO 50001', 'Bilan carbone', 'Économies d’énergie', 'Simulation thermique', 'CEE'],
+    'Chargé HSE / QHSE': ['HSE', 'QHSE', 'Sécurité au travail', 'Document unique', 'Analyse des risques', 'ISO 14001', 'ISO 45001', 'Prévention', 'Accidents du travail', 'Plans de prévention', 'Formation sécurité', 'Audits'],
+    'Chargé RSE / Bilan carbone': ['RSE', 'Développement durable', 'Bilan carbone', 'Bilan GES', 'CSRD', 'Reporting extra-financier', 'ACV', 'Stratégie climat', 'Parties prenantes', 'Sensibilisation', 'Indicateurs ESG'],
+    'Géomaticien (SIG)': ['SIG', 'Géomatique', 'QGIS', 'ArcGIS', 'Cartographie', 'PostGIS', 'Bases de données spatiales', 'Python', 'Télédétection', 'Données géographiques', 'Analyse spatiale'],
+    'Dessinateur-projeteur / BIM': ['Dessin technique', 'AutoCAD', 'Revit', 'BIM', 'SolidWorks', 'CATIA', 'Plans d’exécution', 'Maquette numérique', 'Cotation', 'Nomenclature', 'Calculs de dimensionnement'],
+    'Ingénieur aéronautique': ['Aéronautique', 'CATIA', 'Conception mécanique', 'Calcul de structures', 'Éléments finis', 'Matériaux composites', 'Normes aéronautiques', 'EN 9100', 'Essais', 'Certification', 'Gestion de configuration'],
+  },
+
+  'Logistique & Transport': {
+    'Logistique / Magasinier': ['Réception', 'Préparation de commandes', 'Expédition', 'Gestion des stocks', 'Inventaire', 'CACES', 'Chariot élévateur', 'WMS', 'Picking', 'Contrôle qualité', 'Sécurité', 'Rigueur', 'Organisation'],
+    'Supply chain analyst': ['Supply chain', 'Prévision de la demande', 'S&OP', 'Planification', 'Gestion des stocks', 'Taux de service', 'ERP', 'SAP', 'Excel', 'Power BI', 'KPI', 'Optimisation des flux'],
+    'Approvisionneur': ['Approvisionnement', 'Commandes fournisseurs', 'Gestion des stocks', 'Suivi des délais', 'ERP', 'MRP', 'Relances fournisseurs', 'Ruptures', 'Négociation', 'Excel', 'Rigueur'],
+    'Affréteur / Exploitant transport': ['Affrètement', 'Transport routier', 'Planification des tournées', 'Gestion des transporteurs', 'Cotations', 'TMS', 'Réglementation transport', 'Litiges', 'Incoterms', 'Réactivité'],
+    'Déclarant en douane': ['Douane', 'Dédouanement', 'Nomenclature douanière', 'Incoterms', 'Import-export', 'Réglementation douanière', 'Origine des marchandises', 'Déclarations', 'DELTA', 'Rigueur'],
+    'Chauffeur poids lourd': ['Permis C', 'Permis CE', 'FIMO', 'FCO', 'Carte conducteur', 'Livraisons', 'Chargement', 'Déchargement', 'Chronotachygraphe', 'Sécurité routière', 'Ponctualité'],
+    'Télépilote de drone': ['Télépilote de drone', 'Brevet de télépilote', 'Réglementation aérienne', 'Prise de vue aérienne', 'Photogrammétrie', 'Inspection technique', 'Cartographie', 'Plan de vol', 'Sécurité', 'Post-traitement'],
+  },
+
+  'Hôtellerie, Restauration & Tourisme': {
+    'Serveur / Restauration': ['Service en salle', 'Prise de commande', 'Accueil client', 'Encaissement', 'Mise en place', 'Service au plateau', 'Conseil en vins', 'HACCP', 'Travail en équipe', 'Rapidité', 'Sens du service', 'Polyvalence', 'Résistance au stress'],
+    'Cuisinier': ['Préparation culinaire', 'Mise en place', 'Cuisson', 'Dressage', 'HACCP', 'Gestion des stocks', 'Réception des marchandises', 'Élaboration des menus', 'Fiches techniques', 'Hygiène', 'Travail en brigade', 'Rigueur', 'Créativité', 'Résistance au stress'],
+    'Pâtissier': ['Pâtisserie', 'Viennoiserie', 'Entremets', 'Chocolat', 'Tempérage', 'Fiches techniques', 'Décoration', 'HACCP', 'Production', 'Créativité', 'Précision'],
+    'Barista': ['Barista', 'Espresso', 'Latte art', 'Extraction', 'Réglage du moulin', 'Méthodes douces', 'Accueil client', 'Encaissement', 'Hygiène', 'Rapidité', 'Connaissance du café'],
+    'Sommelier': ['Sommellerie', 'Dégustation', 'Accords mets et vins', 'Carte des vins', 'Gestion de cave', 'Service du vin', 'Achats', 'Conseil client', 'Œnologie', 'Anglais'],
+    'Réceptionniste d’hôtel': ['Réception', 'Check-in', 'Check-out', 'Réservations', 'PMS', 'Opera', 'Accueil client', 'Conciergerie', 'Encaissement', 'Anglais', 'Gestion des réclamations', 'Sens du service'],
+    'Revenue manager': ['Revenue management', 'Yield management', 'Pricing', 'Taux d’occupation', 'RevPAR', 'Prévisions', 'Channel manager', 'OTA', 'Booking', 'Analyse concurrentielle', 'Excel'],
+    'Conseiller voyages / Agent de voyage': ['Conseil voyage', 'Réservations', 'Amadeus', 'GDS', 'Billetterie', 'Circuits', 'Devis', 'Relation client', 'Destinations', 'Anglais', 'Vente'],
+    'Guide-conférencier': ['Visites guidées', 'Médiation culturelle', 'Histoire de l’art', 'Patrimoine', 'Prise de parole', 'Langues étrangères', 'Gestion de groupe', 'Carte professionnelle', 'Pédagogie'],
+  },
+
+  'Éducation & Formation': {
+    'Enseignant / Formateur': ['Pédagogie', 'Conception de séquences', 'Animation de formation', 'Évaluation', 'Ingénierie pédagogique', 'Outils numériques', 'Gestion de classe', 'Accompagnement', 'Différenciation', 'Suivi des apprenants', 'Communication', 'Patience', 'Bienveillance'],
+    'Ingénieur pédagogique / Concepteur e-learning': ['Ingénierie pédagogique', 'E-learning', 'Articulate Storyline', 'Rise', 'LMS', 'Moodle', 'Scénarisation', 'Storyboard', 'SCORM', 'Blended learning', 'Évaluation des acquis', 'ADDIE'],
+    'Professeur de FLE': ['FLE', 'Français langue étrangère', 'CECRL', 'DELF', 'DALF', 'Didactique', 'Préparation de cours', 'Évaluation', 'Interculturalité', 'Outils numériques', 'Pédagogie'],
+    'Animateur': ['Animation', 'BAFA', 'Projet pédagogique', 'Activités manuelles', 'Jeux', 'Sécurité des enfants', 'Accueil collectif de mineurs', 'Gestion de groupe', 'Créativité', 'Patience'],
+    'Conseiller en insertion professionnelle': ['Insertion professionnelle', 'Accompagnement individuel', 'Bilan de compétences', 'Projet professionnel', 'Techniques de recherche d’emploi', 'Partenariats entreprises', 'Ateliers collectifs', 'Écoute', 'Suivi'],
+  },
+
+  'Service client & Support': {
+    'Service client / Téléconseiller': ['Relation client', 'Gestion des réclamations', 'Appels entrants', 'Appels sortants', 'CRM', 'Satisfaction client', 'Résolution de problèmes', 'Écoute active', 'Gestion des conflits', 'Zendesk', 'Patience', 'Diplomatie'],
+    'Chargé de support produit (SaaS)': ['Support client', 'SaaS', 'Ticketing', 'Zendesk', 'Intercom', 'Base de connaissances', 'Diagnostic', 'Remontée de bugs', 'Jira', 'Satisfaction client', 'Pédagogie', 'Anglais'],
+  },
+
+  'BTP & Immobilier': {
+    'Conducteur de travaux': ['Conduite de travaux', 'Planning de chantier', 'Suivi de chantier', 'Sous-traitants', 'Budget', 'Sécurité', 'Réunions de chantier', 'Lecture de plans', 'Réception des travaux', 'Management d’équipe', 'Métrés'],
+    'Économiste de la construction': ['Économie de la construction', 'Métrés', 'Chiffrage', 'DPGF', 'CCTP', 'Appels d’offres', 'Estimation', 'Suivi financier', 'Revit', 'Excel', 'Marchés publics'],
+    'Gestionnaire locatif': ['Gestion locative', 'Baux', 'États des lieux', 'Quittancement', 'Régularisation des charges', 'Impayés', 'Travaux', 'Relation propriétaires', 'Relation locataires', 'Réglementation'],
+    'Plombier-chauffagiste': ['Plomberie', 'Chauffage', 'Installation sanitaire', 'Chaudières', 'Pompes à chaleur', 'Soudure', 'Dépannage', 'Entretien', 'Lecture de plans', 'Normes', 'Relation client'],
+    'Menuisier': ['Menuiserie', 'Fabrication', 'Pose', 'Lecture de plans', 'Machines à bois', 'Agencement', 'Finitions', 'Prise de cotes', 'Sécurité', 'Précision'],
+  },
+
+  'Culture, Médias & Langues': {
+    'Journaliste': ['Journalisme', 'Rédaction', 'Enquête', 'Interview', 'Reportage', 'Vérification des faits', 'Fact-checking', 'Écriture web', 'Réseaux sociaux', 'Montage', 'Déontologie', 'Réactivité'],
+    'Traducteur / Interprète': ['Traduction', 'Interprétation', 'Localisation', 'TAO', 'SDL Trados', 'MemoQ', 'Relecture', 'Post-édition', 'Terminologie', 'Traduction technique', 'Traduction juridique'],
+    'Documentaliste / Archiviste': ['Documentation', 'Archivage', 'Indexation', 'Veille', 'GED', 'Classement', 'Thésaurus', 'Recherche documentaire', 'Records management', 'Numérisation', 'Conservation'],
+    'Chargé de mécénat / Fundraising': ['Mécénat', 'Fundraising', 'Collecte de fonds', 'Dons', 'Partenariats', 'Prospection', 'Dossiers de financement', 'Fidélisation des donateurs', 'Événements', 'CRM'],
+    'Régisseur son / lumière': ['Régie son', 'Régie lumière', 'Console', 'Sonorisation', 'Éclairage', 'Fiche technique', 'Montage', 'Démontage', 'Spectacle vivant', 'Habilitation électrique', 'Travail en hauteur'],
+    'Chargé de production audiovisuelle': ['Production audiovisuelle', 'Budget de production', 'Planning de tournage', 'Repérages', 'Casting', 'Feuilles de service', 'Post-production', 'Droits', 'Coordination', 'Prestataires'],
+  },
+
+  'Agriculture & Environnement': {
+    'Ingénieur agronome': ['Agronomie', 'Production végétale', 'Agriculture durable', 'Conseil technique', 'Essais', 'Sols', 'Fertilisation', 'Protection des cultures', 'PAC', 'Agroécologie', 'Analyse de données'],
+    'Paysagiste': ['Aménagement paysager', 'Création de jardins', 'Entretien d’espaces verts', 'Plantation', 'Taille', 'Maçonnerie paysagère', 'Arrosage automatique', 'Lecture de plans', 'Végétaux', 'Engins'],
+    'Chargé de mission biodiversité': ['Biodiversité', 'Inventaires naturalistes', 'Écologie', 'Gestion des milieux naturels', 'Études d’impact', 'Natura 2000', 'SIG', 'Sensibilisation', 'Partenariats', 'Réglementation environnementale'],
+    'Technicien eau et assainissement': ['Eau potable', 'Assainissement', 'Traitement des eaux', 'Station d’épuration', 'Analyses', 'Réseaux', 'Maintenance', 'Réglementation', 'Télégestion', 'Sécurité'],
+  },
+};
+
+// Version "à plat" utilisée par l'analyse ATS : { 'Nom du métier': [mots-clés] }
+const JOBS = Object.assign({}, ...Object.values(JOB_DOMAINS));
