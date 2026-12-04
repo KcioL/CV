@@ -14,6 +14,7 @@ Ouvre `index.html` dans ton navigateur, ou utilise l'extension **Live Server** d
 | `templates.css` | Style de chaque modèle de CV (`.tpl-moderne`, `.tpl-classique`…) |
 | `script.js` | Les données (`state`), les modèles (`TEMPLATES`) et les événements |
 | `jobs.js` | Les mots-clés de 171 métiers classés en 18 domaines (facile à compléter) |
+| `import-offre.js` | Le bouton « Importer l'offre » à glisser dans les favoris |
 | `ats.js` | L'analyse ATS : score, mots-clés présents ou manquants, bonnes pratiques |
 
 ## Le principe
@@ -53,6 +54,20 @@ Précautions :
 - Les mots très courts sont vérifiés strictement : « R&D » ne compte pas comme « R », ni « j'ai » comme « IA ».
 
 Le champ de recherche filtre les métiers par nom, par domaine ou par mot-clé. Pour ajouter un métier, ajoute une ligne dans `jobs.js`.
+
+## Importer une offre en 1 clic
+Les offres sont souvent découpées en blocs repliables (« Voir plus », « Le profil recherché »…) et pénibles à copier. Le panneau ATS propose donc un bouton **📥 Importer l'offre** à glisser dans la barre de favoris (un « bookmarklet »).
+
+Sur la page d'une annonce, un clic sur ce favori :
+1. cherche la version structurée de l'annonce (`JobPosting` de schema.org), que beaucoup de sites d'emploi intègrent pour Google et qui contient en général le texte complet ;
+2. sinon, prend le texte sélectionné à la souris, ou le contenu principal de la page, **blocs repliés compris** (menus, pied de page et boutons sont retirés) ;
+3. envoie l'offre au générateur.
+
+Deux modes :
+- **Appli en ligne** (Firebase Hosting, GitHub Pages…) : l'offre s'ouvre directement dans le générateur, via `#offre=…` dans l'adresse. Elle n'est envoyée à aucun serveur, car la partie après `#` ne quitte pas le navigateur.
+- **Appli en fichier local** : les navigateurs interdisent à un site d'ouvrir un fichier local. L'offre est alors copiée dans le presse-papiers, et il suffit de la coller.
+
+Pourquoi ne pas simplement coller l'adresse de l'annonce ? Un site n'a pas le droit de lire une page d'un autre site depuis le navigateur (règle de sécurité CORS). Il faudrait un serveur intermédiaire, et beaucoup de sites d'emploi bloquent ce type de lecture.
 
 ## Export PDF
 Le bouton appelle `window.print()`. Dans la fenêtre d'impression, choisis **« Enregistrer au format PDF »**, désactive les en-têtes et pieds de page, et active **« Graphiques d'arrière-plan »** si les couleurs n'apparaissent pas.

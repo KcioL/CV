@@ -38,10 +38,25 @@
             <input type="search" id="ats-job-search" placeholder="🔍 Rechercher : data, cyber, pharma, drone…">
             <select id="ats-job"></select>
           </label>
-          <label class="full">Offre d'emploi (facultatif, recommandé)
-            <textarea id="ats-offer" rows="4" placeholder="Colle ici le texte de l'annonce…"></textarea>
+          <label class="full">
+            <span class="label-row">Offre d'emploi (facultatif, recommandé)
+              <button type="button" class="btn small" id="btn-paste-offer">📋 Coller</button>
+            </span>
+            <textarea id="ats-offer" rows="4" placeholder="Colle ici le texte de l'annonce… ou utilise le bouton d'import ci-dessous"></textarea>
           </label>
         </div>
+        <p class="import-flash" id="import-flash" hidden>✅ Offre importée depuis la page de l'annonce</p>
+
+        <details class="import-help">
+          <summary>📥 Importer une offre en 1 clic depuis un site d'emploi</summary>
+          <ol>
+            <li>Affiche ta barre de favoris (<kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>B</kbd>, ou <kbd>⌘</kbd>+<kbd>Maj</kbd>+<kbd>B</kbd> sur Mac).</li>
+            <li>Glisse ce bouton dedans : <a class="bookmarklet" id="bookmarklet" href="#">📥 Importer l'offre</a></li>
+            <li>Sur la page d'une annonce, clique sur ce favori : l'offre complète, sections repliées comprises, arrive ici.</li>
+          </ol>
+          <p class="hint" id="bookmarklet-mode"></p>
+          <p class="hint">Astuce : si le bouton ne trouve pas l'annonce, sélectionne son texte à la souris, puis reclique sur le favori.</p>
+        </details>
         <div id="ats-result"></div>
       </section>
 
@@ -146,6 +161,7 @@
 
   <!-- L'ordre compte : les mots-clés, puis l'analyse ATS, puis l'application -->
   <script src="jobs.js"></script>
+  <script src="import-offre.js"></script>
   <script src="ats.js"></script>
   <script src="script.js"></script>
 </body>

@@ -119,6 +119,11 @@ const ATS = (() => {
     ['Montage vidéo', 'video editing'],
     ['Copywriting', 'redaction publicitaire'],
     ['Google Analytics', 'ga4', 'google analytics 4'],
+    ['Recueil des besoins', 'recueillir les besoins', 'analyser les besoins', 'analyse des besoins', 'expression des besoins'],
+    ['Modélisation de données', 'modeliser les donnees', 'modelisation des donnees', 'modeles de donnees', 'data modeling', 'modelisation'],
+    ['Formation utilisateurs', 'former les utilisateurs', 'formation des utilisateurs'],
+    ['Documentation technique', 'rediger la documentation', 'documentation'],
+    ['Statistiques', 'analyses statistiques', 'analyse statistique'],
   ];
 
   const synonymIndex = new Map(); // forme préparée → toutes les formes du groupe
@@ -194,7 +199,9 @@ const ATS = (() => {
     idealement serieux sein role roles taches tache activite activites quotidien environnement
     notion notions bases base evolution mise place lien partie besoin besoins sujet sujets enjeux usage
     idee contexte objectif objectifs type types forme maniere facon etat realisation participation
-    situation situations gestion
+    situation situations gestion metier metiers pratique pratiques interaction lien larges large volume
+    volumes impact fort operationnel operationnels decision expert expertise avance avances cle cles
+    optionnel optionnelle facultatif facultative requise souhaitee obligatoires indispensables
     the and or of to in for with an you we our your is are be will on at as by from this that
   `.trim().split(/\s+/));
 
@@ -218,13 +225,17 @@ const ATS = (() => {
      ========================================================= */
 
   const H = words => new RegExp(`^\\s*(?:vos |votre |nos |notre |les |le |la |l |ce que |ce qu )?(?:${words})`);
-  const IGNORE_HEAD = H('avantages?|nous offrons|nous vous offrons|pourquoi nous rejoindre|pourquoi rejoindre|qui sommes|a propos|entreprise|societe|remuneration|salaire|package|process|processus|deroulement|informations|conditions|infos|localisation|lieu|presentation');
+  const IGNORE_HEAD = H('contrat|type de contrat|secteur|teletravail|date|debut|demarrage|prise de poste|duree|statut|reference|publie|disponibilite|horaires?|avantages?|nous offrons|nous vous offrons|pourquoi nous rejoindre|pourquoi rejoindre|qui sommes|a propos|entreprise|societe|remuneration|salaire|package|process|processus|deroulement|informations|conditions|infos|localisation|lieu|presentation');
   const BONUS_HEAD = H('atouts?|un plus|bonus|seraient un plus|serait un plus|apprecie|nice to have');
   const REQUIRED_HEAD = H('profil|competences|qualifications|prerequis|requis|vous etes|vous avez|attendons|apportez|savoir|exigences|requirements|formation|experience|qualites|stack|environnement technique|technologies|outils');
   const NORMAL_HEAD = H('missions?|responsabilites|description|poste|taches|au quotidien|role|descriptif|activites');
 
   const REQUIRED_MARK = /(indispensable|obligatoire|imperati|exige|requis|maitrise|vous devez|necessaire|must have|required|solide experience|minimum)/;
-  const BONUS_MARK = /(un plus|apprecie|souhaite|souhaitable|atout|idealement|bonus|nice to have|un avantage|valorise|serait un)/;
+  const BONUS_MARK = /(un plus|apprecie|souhaite|souhaitable|atout|idealement|bonus|nice to have|un avantage|valorise|serait un|optionnel|facultatif)/;
+
+  // Texte des boutons des sites, copié par erreur avec l'annonce
+  const UI_NOISE = /^(voir (plus|moins)|afficher (plus|moins)|lire la suite|en savoir plus|postuler|partager|enregistrer|sauvegarder|signaler)\b/;
+  const cleanHead = text => normalize(text).replace(/^[^a-z0-9]+/, '').trim(); // retire emojis et puces
 
   function headingWeight(head) {
     if (IGNORE_HEAD.test(head)) return 0;
@@ -262,25 +273,35 @@ const ATS = (() => {
     for (let raw of removeInclusive(offer).split(/\n+/)) {
       raw = raw.trim();
       if (!raw) continue;
+      if (UI_NOISE.test(cleanHead(raw))) continue;
       const bullet = BULLET_RE.test(raw);
       let content = raw;
+      let lineWeight = sectionWeight;
 
       if (!bullet) {
-        // Titre de section ? « Profil recherché : … » ou une ligne courte
+        // Titre de section ? « Profil recherché : », « Votre mission 💼 », « Qui sommes-nous ? »
         const colon = raw.indexOf(':');
+        const labelled = colon > -1 && colon < 60;
         let head = null;
-        if (colon > -1 && colon < 60) head = normalize(raw.slice(0, colon));
-        else if (raw.split(/\s+/).length <= 6 && !/[.!]$/.test(raw)) head = normalize(raw); // « Qui sommes-nous ? » compte
+        if (labelled) head = cleanHead(raw.slice(0, colon));
+        else if (raw.split(/\s+/).length <= 6 && !/[.!]$/.test(raw)) head = cleanHead(raw);
         const w = head !== null ? headingWeight(head) : null;
         if (w !== null) {
-          sectionWeight = w;
-          content = colon > -1 && colon < 60 ? raw.slice(colon + 1) : '';
+          const after = labelled ? raw.slice(colon + 1).trim() : '';
+          if (after) { lineWeight = w; content = after; } // « Contrat : CDI » : ne concerne que cette ligne
+          else { sectionWeight = w; lineWeight = w; content = ''; } // vrai titre : change la section
         }
       }
-      if (sectionWeight === 0 || !content.trim()) continue;
+      if (lineWeight === 0 || !content.trim()) continue;
 
       const text = content.replace(BULLET_RE, '');
-      const line = { text, bullet, hasColon: text.includes(':'), sectionWeight, lineMarker: markerWeight(text) };
+      // Marqueur de toute la ligne : seulement s'il est dans le libellé (« Indispensable : … »)
+      // ou si la ligne n'a qu'un seul élément. Sinon chaque élément garde le sien :
+      // « SQL, Python (un plus) » → SQL normal, Python atout.
+      const colonIdx = text.indexOf(':');
+      const single = !/[,;]/.test(colonIdx > -1 ? text.slice(colonIdx + 1) : text);
+      const lineMarker = colonIdx > -1 ? markerWeight(text.slice(0, colonIdx)) : single ? markerWeight(text) : null;
+      const line = { text, bullet, hasColon: colonIdx > -1, sectionWeight: lineWeight, lineMarker };
       // Morceaux de phrase séparés par des virgules / points-virgules
       line.clauses = text.split(/[,;]\s|\.\s/).filter(c => c.trim())
         .map(c => ({ text: c, prepared: prep(c), weight: weightFor(c, line) }));
@@ -314,7 +335,7 @@ const ATS = (() => {
     const cands = new Map();
     const add = (display, kind, weight, count = 1) => {
       const key = keyOf(display);
-      if (!key || key.length < 2) return;
+      if (!key || (key.length < 2 && kind !== 'known')) return; // « R » ou « C » : seulement s'ils sont connus
       const c = cands.get(key);
       if (!c) { cands.set(key, { key, display, kind, weight, count }); return; }
       c.weight = Math.max(c.weight, weight);
@@ -337,18 +358,26 @@ const ATS = (() => {
     for (const l of lines) {
       let body = l.text;
       if (body.includes(':')) body = body.slice(body.indexOf(':') + 1);
-      const fragments = body.split(/[,;]|\s\/\s|\s+(?:et|ou|and|or)\s+|[()]/).map(f => f.trim()).filter(Boolean);
-      if (!fragments.length) continue;
-      const cleaned = fragments.map(cleanFragment);
-      // Une vraie liste : chaque élément est court (1 à 4 mots) ; un seul bout de phrase et on ignore la ligne
-      const allShort = cleaned.every(t => t && t.length <= 4) && cleaned.some(t => t.length);
-      const isList = l.bullet || l.hasColon || fragments.length >= 3;
-      if (!isList || !allShort) continue;
-      cleaned.forEach((toks, i) => {
-        if (!toks.length) return;
-        const display = sliceOf(fragments[i], toks);
-        if (display.length <= 40) add(display, 'list', weightFor(fragments[i], l));
-      });
+      // Éléments séparés par des virgules ; chacun garde son poids avec sa parenthèse :
+      // « SQL, Python (un plus), R (optionnel) » → SQL normal, Python et R atouts
+      const items = body.split(/[,;]|\s\/\s/).map(f => f.trim()).filter(Boolean);
+      if (!items.length) continue;
+      // Une vraie liste n'a que des éléments courts. Une phrase (« Mettre en place des
+      // modèles de données robustes et efficaces… ») n'en est pas une.
+      const wordCount = item => item.replace(/\([^)]*\)?/g, ' ').trim().split(/\s+/).filter(Boolean).length;
+      if (!items.every(item => wordCount(item) <= 5)) continue;
+      const isList = l.bullet || l.hasColon || items.length >= 3;
+      if (!isList) continue;
+
+      const pieces = items.flatMap(item => item.split(/\s+(?:et|ou|and|or)\s+|[()]/)
+        .map(f => f.trim()).filter(Boolean)
+        .map(f => ({ text: f, weight: weightFor(item, l), toks: cleanFragment(f) })));
+      if (!pieces.every(p => p.toks && p.toks.length <= 4)) continue;
+      for (const p of pieces) {
+        if (!p.toks.length) continue;
+        const display = sliceOf(p.text, p.toks);
+        if (display.length <= 40) add(display, 'list', p.weight);
+      }
     }
 
     // c) Sigles : SQL, AWS, ERP, KPI…
@@ -411,7 +440,7 @@ const ATS = (() => {
     // Tri : les plus importants d'abord
     list.sort((a, b) => b.weight - a.weight || KIND_RANK[b.kind] - KIND_RANK[a.kind] || b.count - a.count);
 
-    return list.slice(0, 30).map(c => ({ kw: c.kind === 'known' ? c.display : capitalize(c.display), weight: c.weight }));
+    return list.slice(0, 30).map(c => ({ kw: c.kind === 'known' ? c.display : capitalize(c.display), weight: c.weight, kind: c.kind, count: c.count }));
   }
 
   // Mise en cache : l'offre change rarement, le CV souvent

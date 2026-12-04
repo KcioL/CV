@@ -6,7 +6,7 @@
 const JOB_DOMAINS = {
 
   'Data & Intelligence artificielle': {
-    'Data analyst': ['SQL', 'Python', 'Excel', 'Power BI', 'Tableau', 'Pandas', 'Statistiques', 'Visualisation de données', 'Tableaux de bord', 'KPI', 'Nettoyage de données', 'Reporting', 'Analyse de données', 'Google Analytics', 'Esprit d’analyse'],
+    'Data analyst': ['SQL', 'Python', 'Excel', 'Power BI', 'DAX', 'Power Query', 'SQL Server', 'Tableau', 'Pandas', 'Statistiques', 'Visualisation de données', 'Tableaux de bord', 'KPI', 'Nettoyage de données', 'Reporting', 'Analyse de données', 'Google Analytics', 'Esprit d’analyse'],
     'Data scientist': ['Python', 'R', 'Machine learning', 'Deep learning', 'Scikit-learn', 'TensorFlow', 'PyTorch', 'Pandas', 'NumPy', 'Statistiques', 'Modélisation', 'Feature engineering', 'NLP', 'SQL', 'Jupyter', 'Data visualisation', 'A/B testing', 'Séries temporelles'],
     'Data engineer': ['Python', 'SQL', 'Spark', 'Airflow', 'ETL', 'ELT', 'Data pipeline', 'Kafka', 'dbt', 'Snowflake', 'BigQuery', 'Databricks', 'Data lake', 'Data warehouse', 'AWS', 'GCP', 'Azure', 'Docker', 'Scala'],
     'Analytics engineer': ['dbt', 'SQL', 'Modélisation de données', 'Data warehouse', 'Snowflake', 'BigQuery', 'Looker', 'Git', 'Tests de données', 'Documentation', 'Python', 'Data quality', 'Star schema'],
@@ -15,7 +15,7 @@ const JOB_DOMAINS = {
     'Ingénieur IA générative / LLM': ['LLM', 'IA générative', 'Prompt engineering', 'RAG', 'LangChain', 'Embeddings', 'Bases vectorielles', 'Fine-tuning', 'Python', 'API', 'Hugging Face', 'Évaluation de modèles', 'NLP', 'Agents IA'],
     'Ingénieur NLP': ['NLP', 'Traitement automatique du langage', 'Transformers', 'Hugging Face', 'spaCy', 'Python', 'PyTorch', 'Classification de texte', 'Extraction d’entités', 'Embeddings', 'LLM', 'Annotation de données'],
     'Ingénieur computer vision': ['Computer vision', 'Vision par ordinateur', 'OpenCV', 'Deep learning', 'CNN', 'PyTorch', 'Détection d’objets', 'Segmentation', 'YOLO', 'Traitement d’images', 'Python', 'C++', 'Edge AI'],
-    'Consultant BI / Développeur BI': ['Business Intelligence', 'Power BI', 'Tableau', 'Qlik', 'SQL', 'DAX', 'ETL', 'Talend', 'SSIS', 'Data warehouse', 'Modélisation', 'Tableaux de bord', 'Recueil des besoins', 'KPI'],
+    'Consultant BI / Développeur BI': ['Business Intelligence', 'Power BI', 'Power Query', 'SQL Server', 'Tableau', 'Qlik', 'SQL', 'DAX', 'ETL', 'Talend', 'SSIS', 'Data warehouse', 'Modélisation', 'Tableaux de bord', 'Recueil des besoins', 'KPI'],
     'Data architect': ['Architecture de données', 'Modélisation de données', 'Data warehouse', 'Data lake', 'Data mesh', 'Cloud', 'Gouvernance des données', 'SQL', 'NoSQL', 'Sécurité des données', 'Urbanisation', 'Snowflake', 'Azure'],
     'Data steward / Data governance': ['Gouvernance des données', 'Qualité des données', 'Data catalog', 'Métadonnées', 'Référentiel', 'RGPD', 'Data lineage', 'Collibra', 'Master Data Management', 'Documentation', 'Conduite du changement'],
     'Data analyst marketing': ['SQL', 'Google Analytics', 'GA4', 'Looker Studio', 'Attribution', 'Segmentation client', 'Cohortes', 'A/B testing', 'Python', 'Excel', 'KPI', 'Taux de conversion', 'Tableaux de bord'],

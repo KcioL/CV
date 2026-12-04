@@ -689,6 +689,57 @@ document.getElementById('ats-offer').addEventListener('input', e => {
   offerTimer = setTimeout(() => { atsSettings.offer = e.target.value; renderATS(); }, 300);
 });
 
+// --- Import d'une offre ---
+const offerInput = document.getElementById('ats-offer');
+
+function setOffer(text, fromImport = false) {
+  offerInput.value = text;
+  atsSettings.offer = text;
+  renderATS();
+  if (fromImport) {
+    const flash = document.getElementById('import-flash');
+    flash.hidden = false;
+    setTimeout(() => { flash.hidden = true; }, 5000);
+    document.querySelector('.ats-panel').scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+// Bouton « Coller » : lit le presse-papiers (le navigateur demande l'autorisation)
+document.getElementById('btn-paste-offer').addEventListener('click', async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (text.trim()) setOffer(text);
+  } catch {
+    offerInput.focus();
+    alert('Ton navigateur bloque la lecture du presse-papiers : colle le texte avec Ctrl+V (⌘+V sur Mac).');
+  }
+});
+
+// Bookmarklet : on transforme la fonction importOfferBookmarklet en lien « javascript: »
+// Si l'appli est en ligne (http/https), l'offre arrive directement ici ;
+// en fichier local, le navigateur interdit de l'ouvrir depuis un site : l'offre est alors copiée.
+window.name = 'generateur-cv'; // permet au favori de réutiliser cet onglet
+const appUrl = location.protocol.startsWith('http') ? location.href.split('#')[0] : '';
+const bookmarklet = document.getElementById('bookmarklet');
+bookmarklet.href = 'javascript:' + encodeURIComponent(`(${importOfferBookmarklet.toString()})(${JSON.stringify(appUrl)})`);
+bookmarklet.addEventListener('click', e => {
+  e.preventDefault();
+  alert("Ne clique pas ici : glisse ce bouton dans ta barre de favoris, puis utilise-le sur la page d'une annonce.");
+});
+document.getElementById('bookmarklet-mode').textContent = appUrl
+  ? "L'offre s'ouvrira directement dans ce générateur."
+  : "L'appli est ouverte en fichier local : le favori copiera l'offre, et il te suffira de la coller ici avec Ctrl+V. Une fois l'appli mise en ligne (Firebase Hosting, GitHub Pages…), l'offre arrivera directement.";
+
+// Réception d'une offre envoyée par le favori (#offre=… dans l'adresse)
+function readOfferFromUrl() {
+  if (!location.hash.startsWith('#offre=')) return;
+  try {
+    setOffer(decodeURIComponent(location.hash.slice('#offre='.length)), true);
+  } catch { /* adresse abîmée : on ignore */ }
+  history.replaceState(null, '', location.pathname + location.search); // nettoie l'adresse
+}
+window.addEventListener('hashchange', readOfferFromUrl);
+
 // Clic sur un mot-clé manquant : il est ajouté aux compétences
 document.getElementById('ats-result').addEventListener('click', e => {
   const chip = e.target.closest('[data-kw]');
@@ -733,3 +784,4 @@ syncEditor();
 renderCV();
 renderATS();
 renderTemplatePicker();
+readOfferFromUrl();
