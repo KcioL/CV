@@ -24,6 +24,17 @@ Ouvre `index.html` dans ton navigateur, ou utilise l'extension **Live Server** d
 
 Les données ne sont jamais mélangées à la présentation : changer de modèle ne fait que changer la fonction qui les affiche.
 
+## Rubriques supplémentaires
+En plus des rubriques de base, on peut en ajouter autant qu'on veut, en partant d'un modèle prêt à l'emploi (Soft skills, Logiciels & langages, Certifications, Projets, Bénévolat) ou d'une rubrique libre. Chaque rubrique a un titre modifiable et l'un de ces 3 formats :
+
+| Format | Exemple | Place dans le CV |
+|---|---|---|
+| Liste simple | Soft skills : Écoute, Esprit d'équipe | colonne latérale |
+| Liste par catégories | Data Science & BDD : Python, R, SQL | colonne latérale |
+| Entrées détaillées | Projet, organisme, dates, description | colonne principale |
+
+Dans les modèles à une colonne, tout s'affiche à la suite. Le module ATS lit aussi ces rubriques. Un clic sur un mot-clé manquant demande où le ranger : Compétences, Soft skills, Logiciels › Data Science…
+
 ## Les modèles
 10 modèles : Moderne, Simple, Classique, Élégant, Minimaliste, Chronologie, Sombre, Bandeau, Colonne droite et Créatif.
 Chacun se décline avec 13 couleurs (ou une couleur libre), 5 polices, avec ou sans photo.

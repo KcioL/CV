@@ -153,6 +153,25 @@ select:disabled { opacity: .5; }
 .item-actions { display: flex; justify-content: flex-end; gap: 4px; margin-bottom: 6px; }
 .empty { font-size: .8rem; color: #9ca3af; font-style: italic; }
 
+.preset-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+.custom-sections { display: flex; flex-direction: column; gap: 12px; }
+.custom-sections:empty { display: none; }
+.custom-panel { border-left: 3px solid #2563eb; }
+.custom-panel .panel-head { gap: 8px; }
+.sec-title { font-weight: 600; font-size: .95rem; border-color: transparent; padding: 4px 6px; }
+.sec-title:hover { border-color: #d1d5db; }
+.custom-panel .item-actions { margin: 0; flex-shrink: 0; }
+.type-row { margin-bottom: 10px; }
+.add-item { margin-top: 10px; }
+.dest-menu {
+  position: fixed; z-index: 50;
+  display: flex; flex-direction: column; min-width: 220px; max-width: 300px; padding: 6px;
+  background: #fff; border: 1px solid #d1d5db; border-radius: 8px; box-shadow: 0 10px 25px rgba(0, 0, 0, .15);
+}
+.dest-menu p { font-size: .75rem; color: #6b7280; padding: 4px 8px; }
+.dest-menu button { text-align: left; font: inherit; font-size: .85rem; padding: 6px 8px; border: none; background: none; border-radius: 6px; cursor: pointer; }
+.dest-menu button:hover { background: #eff6ff; color: #1d4ed8; }
+
 .privacy { font-size: .78rem; color: #6b7280; text-align: center; padding: 4px 0 12px; }
 
 /* --- Zone d'aperçu --- */

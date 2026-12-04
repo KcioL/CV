@@ -23,6 +23,7 @@ const EMPTY_STATE = {
   skills: [],
   languages: [],
   interests: [],
+  customSections: [], // rubriques ajoutées : soft skills, logiciels, projets…
 };
 
 const EXAMPLE_STATE = {
@@ -52,7 +53,44 @@ const EXAMPLE_STATE = {
     { name: 'Espagnol', level: 'Intermédiaire' },
   ],
   interests: [{ name: 'Photographie' }, { name: 'Randonnée' }, { name: 'Jeux vidéo' }],
+  customSections: [
+    { title: 'Soft skills', type: 'list',
+      items: [{ name: 'Capacité d’apprentissage' }, { name: 'Esprit d’équipe' }, { name: 'Écoute' }] },
+    { title: 'Logiciels & langages', type: 'categories',
+      items: [{ name: 'Développement web', values: 'HTML, CSS, JavaScript, React' },
+              { name: 'Outils', values: 'Git, Figma, VS Code' }] },
+  ],
 };
+
+// Les 3 formats de rubrique supplémentaire
+const SECTION_TYPES = {
+  list: { label: 'Liste simple', fields: [
+    { key: 'name', label: 'Élément', full: true },
+  ] },
+  categories: { label: 'Liste par catégories', fields: [
+    { key: 'name', label: 'Catégorie', placeholder: 'Ex. : Data Science & BDD', full: true },
+    { key: 'values', label: 'Éléments (séparés par des virgules)', placeholder: 'Python, R, SQL…', full: true },
+  ] },
+  entries: { label: 'Entrées détaillées (dates, description)', fields: [
+    { key: 'title', label: 'Intitulé' },
+    { key: 'org', label: 'Organisme / lieu' },
+    { key: 'start', label: 'Début' },
+    { key: 'end', label: 'Fin' },
+    { key: 'description', label: 'Description', type: 'textarea', full: true },
+  ] },
+};
+
+// Rubriques prêtes à l'emploi
+const PRESETS = {
+  soft: { title: 'Soft skills', type: 'list' },
+  tools: { title: 'Logiciels & langages', type: 'categories' },
+  certifs: { title: 'Certifications', type: 'entries' },
+  projects: { title: 'Projets', type: 'entries' },
+  volunteer: { title: 'Bénévolat & associatif', type: 'entries' },
+  custom: { title: 'Nouvelle rubrique', type: 'list' },
+};
+
+const emptyItem = type => Object.fromEntries(SECTION_TYPES[type].fields.map(f => [f.key, '']));
 
 let state = structuredClone(EXAMPLE_STATE);
 
@@ -181,6 +219,27 @@ function bulletsHTML(items) {
   return html ? `<ul class="cv-list">${html}</ul>` : '';
 }
 
+// Contenu d'une rubrique supplémentaire selon son format
+function customBody(sec, plain = false) {
+  if (sec.type === 'entries') return entriesHTML(sec.items, 'title', 'org');
+  if (sec.type === 'categories') {
+    const rows = sec.items.filter(it => it.name || it.values).map(it =>
+      `<li>${it.name ? `<strong>${esc(it.name)} :</strong> ` : ''}${esc(it.values)}</li>`).join('');
+    return rows ? `<ul class="cv-cats">${rows}</ul>` : '';
+  }
+  if (plain) { const txt = plainList(sec.items); return txt && `<p>${txt}</p>`; }
+  return bulletsHTML(sec.items);
+}
+
+// Rubriques supplémentaires à placer dans une zone du modèle :
+//   'side' = listes (colonne latérale), 'main' = entrées détaillées (colonne principale), 'all' = tout
+function extraSections(s, zone, wrap = section, plain = false) {
+  return (s.customSections || [])
+    .filter(sec => zone === 'all' || (zone === 'main') === (sec.type === 'entries'))
+    .map(sec => wrap(esc(sec.title || 'Rubrique'), customBody(sec, plain)))
+    .join('');
+}
+
 // Texte simple séparé par des points (idéal pour les ATS)
 const plainList = (items, withLevel = false) => items.filter(it => it.name)
   .map(it => esc(it.name) + (withLevel && it.level ? ` (${esc(it.level)})` : '')).join(' · ');
@@ -201,6 +260,7 @@ const TEMPLATES = {
       ${photoHTML(s)}
       ${section('Contact', contactHTML(s))}
       ${section('Compétences', skillsBarsHTML(s.skills))}
+      ${extraSections(s, 'side')}
       ${section('Langues', languagesHTML(s.languages))}
       ${section("Centres d'intérêt", tagsHTML(s.interests))}
     </aside>
@@ -210,6 +270,7 @@ const TEMPLATES = {
       ${section('Profil', summaryHTML(s))}
       ${section('Expérience professionnelle', expHTML(s))}
       ${section('Formation', eduHTML(s))}
+      ${extraSections(s, 'main')}
     </div>` },
 
   ats: { name: 'Simple', ats: true, render: s => {
@@ -231,6 +292,7 @@ const TEMPLATES = {
       ${section('Expérience professionnelle', expHTML(s))}
       ${section('Formation', eduHTML(s))}
       ${section('Compétences', skills && `<p>${skills}</p>`)}
+      ${extraSections(s, 'all', section, true)}
       ${section('Langues', langs && `<p>${langs}</p>`)}
       ${section("Centres d'intérêt", interests && `<p>${interests}</p>`)}`;
   } },
@@ -247,8 +309,10 @@ const TEMPLATES = {
     ${section('Profil', summaryHTML(s))}
     ${section('Expérience professionnelle', expHTML(s))}
     ${section('Formation', eduHTML(s))}
+    ${extraSections(s, 'main')}
     <div class="cols">
       ${section('Compétences', skillsBarsHTML(s.skills))}
+      ${extraSections(s, 'side')}
       ${section('Langues', languagesHTML(s.languages))}
       ${section("Centres d'intérêt", bulletsHTML(s.interests))}
     </div>` },
@@ -263,8 +327,10 @@ const TEMPLATES = {
     ${section('Profil', s.summary.trim() && `<p class="center">${multiline(s.summary)}</p>`)}
     ${section('Expérience', expHTML(s))}
     ${section('Formation', eduHTML(s))}
+    ${extraSections(s, 'main')}
     <div class="cols">
       ${section('Compétences', bulletsHTML(s.skills))}
+      ${extraSections(s, 'side')}
       ${section('Langues', languagesHTML(s.languages))}
       ${section('Intérêts', bulletsHTML(s.interests))}
     </div>` },
@@ -285,6 +351,7 @@ const TEMPLATES = {
       ${row('Expérience', expHTML(s))}
       ${row('Formation', eduHTML(s))}
       ${row('Compétences', tagsHTML(s.skills))}
+      ${extraSections(s, 'all', row)}
       ${row('Langues', languagesHTML(s.languages))}
       ${row("Centres d'intérêt", tagsHTML(s.interests))}`;
   } },
@@ -303,8 +370,10 @@ const TEMPLATES = {
       ${section('Profil', summaryHTML(s))}
       ${section('Parcours professionnel', timeline(expHTML(s)))}
       ${section('Formation', timeline(eduHTML(s)))}
+      ${extraSections(s, 'main')}
       <div class="cols">
         ${section('Compétences', skillsBarsHTML(s.skills))}
+      ${extraSections(s, 'side')}
         ${section('Langues', languagesHTML(s.languages))}
         ${section("Centres d'intérêt", tagsHTML(s.interests))}
       </div>`;
@@ -315,6 +384,7 @@ const TEMPLATES = {
       ${photoHTML(s)}
       ${section('Contact', contactHTML(s))}
       ${section('Compétences', skillsBarsHTML(s.skills))}
+      ${extraSections(s, 'side')}
       ${section('Langues', languagesHTML(s.languages))}
       ${section('Loisirs', tagsHTML(s.interests))}
     </aside>
@@ -324,6 +394,7 @@ const TEMPLATES = {
       ${section('Profil', summaryHTML(s))}
       ${section('Expériences', expHTML(s))}
       ${section('Formation', eduHTML(s))}
+        ${extraSections(s, 'main')}
     </div>` },
 
   bandeau: { name: 'Bandeau', ats: false, render: s => `
@@ -340,9 +411,11 @@ const TEMPLATES = {
         ${section('Profil', summaryHTML(s))}
         ${section('Expérience professionnelle', expHTML(s))}
         ${section('Formation', eduHTML(s))}
+        ${extraSections(s, 'main')}
       </div>
       <aside class="aside">
         ${section('Compétences', skillsDotsHTML(s.skills))}
+      ${extraSections(s, 'side')}
         ${section('Langues', languagesHTML(s.languages))}
         ${section("Centres d'intérêt", bulletsHTML(s.interests))}
       </aside>
@@ -355,11 +428,13 @@ const TEMPLATES = {
       ${section('Profil', summaryHTML(s))}
       ${section('Expériences', expHTML(s))}
       ${section('Formation', eduHTML(s))}
+        ${extraSections(s, 'main')}
     </div>
     <aside class="side">
       ${photoHTML(s)}
       ${section('Contact', contactHTML(s))}
       ${section('Compétences', skillsDotsHTML(s.skills))}
+      ${extraSections(s, 'side')}
       ${section('Langues', languagesHTML(s.languages))}
       ${section('Intérêts', tagsHTML(s.interests))}
     </aside>` },
@@ -376,9 +451,11 @@ const TEMPLATES = {
         ${section('À propos', summaryHTML(s))}
         ${section('Expériences', expHTML(s))}
         ${section('Formation', eduHTML(s))}
+        ${extraSections(s, 'main')}
       </div>
       <aside class="aside">
         ${section('Compétences', skillsDotsHTML(s.skills))}
+      ${extraSections(s, 'side')}
         ${section('Langues', languagesHTML(s.languages))}
         ${section('Passions', tagsHTML(s.interests))}
       </aside>
@@ -470,7 +547,7 @@ function renderATS() {
     ${result.hasOffer ? '<p class="legend">Poids dans le score : <span class="chip req">★ exigé</span> ×3 · normal ×2 · <span class="chip bonus">atout</span> ×1</p>' : ''}
     ${missing.length ? `
       <h4 class="sub">Mots-clés manquants (${missing.length})</h4>
-      <p class="hint">Clique pour l'ajouter à tes compétences. Encore mieux : utilise-le aussi dans tes descriptions d'expériences, mais seulement si c'est vrai.</p>
+      <p class="hint">Clique pour l'ajouter à une rubrique (compétences, logiciels, soft skills…). Encore mieux : utilise-le aussi dans tes descriptions d'expériences, mais seulement si c'est vrai.</p>
       <div class="chips">${missing.map(k =>
         `<button class="chip missing ${level(k)}" data-kw="${esc(k.kw)}" title="${title(k)}">+ ${prefix(k)}${esc(k.kw)}</button>`).join('')}</div>` : ''}
     ${found.length ? `
@@ -517,6 +594,39 @@ function renderList(name) {
     </div>`).join('');
 }
 
+// --- Rubriques supplémentaires : formulaire ---
+const customContainer = document.getElementById('custom-sections');
+
+function renderCustomSections() {
+  const secs = state.customSections;
+  customContainer.innerHTML = secs.map((sec, si) => `
+    <section class="panel custom-panel" data-sec="${si}">
+      <div class="panel-head">
+        <input class="sec-title" data-sec-title value="${esc(sec.title)}" placeholder="Titre de la rubrique" aria-label="Titre de la rubrique">
+        <div class="item-actions">
+          <button class="btn icon" data-sec-action="up" ${si === 0 ? 'disabled' : ''} title="Monter la rubrique">↑</button>
+          <button class="btn icon" data-sec-action="down" ${si === secs.length - 1 ? 'disabled' : ''} title="Descendre la rubrique">↓</button>
+          <button class="btn icon danger" data-sec-action="remove" title="Supprimer la rubrique">✕</button>
+        </div>
+      </div>
+      <label class="type-row">Format
+        <select data-sec-type>${Object.entries(SECTION_TYPES).map(([id, t]) =>
+          `<option value="${id}" ${id === sec.type ? 'selected' : ''}>${t.label}</option>`).join('')}</select>
+      </label>
+      <div class="list">${sec.items.length ? sec.items.map((item, i) => `
+        <div class="item">
+          <div class="item-actions">
+            <button class="btn icon" data-action="up" data-index="${i}" ${i === 0 ? 'disabled' : ''} title="Monter">↑</button>
+            <button class="btn icon" data-action="down" data-index="${i}" ${i === sec.items.length - 1 ? 'disabled' : ''} title="Descendre">↓</button>
+            <button class="btn icon danger" data-action="remove" data-index="${i}" title="Supprimer">✕</button>
+          </div>
+          <div class="grid2">${SECTION_TYPES[sec.type].fields.map(f => fieldHTML(f, item, i)).join('')}</div>
+        </div>`).join('') : '<p class="empty">Aucun élément pour l’instant.</p>'}
+      </div>
+      <button class="btn small add-item" data-add-item>+ Ajouter ${sec.type === 'categories' ? 'une catégorie' : 'un élément'}</button>
+    </section>`).join('');
+}
+
 function updatePhotoThumb() {
   const thumb = document.getElementById('photo-thumb');
   thumb.style.backgroundImage = state.photo ? `url("${state.photo}")` : '';
@@ -536,6 +646,7 @@ function syncEditor() {
   renderSwatches();
   updatePhotoThumb();
   Object.keys(LISTS).forEach(renderList);
+  renderCustomSections();
 }
 
 
@@ -643,6 +754,70 @@ document.querySelectorAll('[data-add]').forEach(btn => btn.addEventListener('cli
   items[items.length - 1].querySelector('input, textarea')?.focus();
 }));
 
+// --- Rubriques supplémentaires : événements ---
+document.getElementById('preset-bar').addEventListener('click', e => {
+  const btn = e.target.closest('[data-preset]');
+  if (!btn) return;
+  const preset = PRESETS[btn.dataset.preset];
+  state.customSections.push({ title: preset.title, type: preset.type, items: [emptyItem(preset.type)] });
+  renderCustomSections();
+  update();
+  const panel = customContainer.lastElementChild;
+  panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  (btn.dataset.preset === 'custom' ? panel.querySelector('.sec-title') : panel.querySelector('.item input, .item textarea'))?.focus();
+});
+
+const secOf = el => state.customSections[Number(el.closest('[data-sec]').dataset.sec)];
+
+customContainer.addEventListener('input', e => {
+  const t = e.target;
+  if (!t.closest('[data-sec]')) return;
+  const sec = secOf(t);
+  if (t.hasAttribute('data-sec-title')) sec.title = t.value;
+  else if (t.dataset.index !== undefined) sec.items[t.dataset.index][t.dataset.key] = t.value;
+  else return;
+  update();
+});
+
+customContainer.addEventListener('change', e => {
+  if (!e.target.hasAttribute('data-sec-type')) return;
+  const sec = secOf(e.target);
+  sec.type = e.target.value;
+  // Les éléments gardent leurs champs : on ajoute ceux du nouveau format
+  sec.items = sec.items.map(item => ({ ...emptyItem(sec.type), ...item }));
+  renderCustomSections();
+  update();
+});
+
+customContainer.addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn || !btn.closest('[data-sec]')) return;
+  const si = Number(btn.closest('[data-sec]').dataset.sec);
+  const secs = state.customSections;
+  const sec = secs[si];
+  const swap = (list, a, b) => { [list[a], list[b]] = [list[b], list[a]]; };
+
+  if (btn.dataset.secAction === 'remove') {
+    if (!confirm(`Supprimer la rubrique « ${sec.title || 'sans titre'} » ?`)) return;
+    secs.splice(si, 1);
+  } else if (btn.dataset.secAction === 'up' && si > 0) swap(secs, si, si - 1);
+  else if (btn.dataset.secAction === 'down' && si < secs.length - 1) swap(secs, si, si + 1);
+  else if (btn.hasAttribute('data-add-item')) sec.items.push(emptyItem(sec.type));
+  else if (btn.dataset.action) {
+    const i = Number(btn.dataset.index);
+    if (btn.dataset.action === 'remove') sec.items.splice(i, 1);
+    if (btn.dataset.action === 'up' && i > 0) swap(sec.items, i, i - 1);
+    if (btn.dataset.action === 'down' && i < sec.items.length - 1) swap(sec.items, i, i + 1);
+  } else return;
+
+  renderCustomSections();
+  update();
+  if (btn.hasAttribute('data-add-item')) {
+    const items = customContainer.querySelectorAll(`[data-sec="${si}"] .item`);
+    items[items.length - 1]?.querySelector('input, textarea')?.focus();
+  }
+});
+
 // --- ATS ---
 const jobSelect = document.getElementById('ats-job');
 const jobSearch = document.getElementById('ats-job-search');
@@ -741,13 +916,63 @@ function readOfferFromUrl() {
 window.addEventListener('hashchange', readOfferFromUrl);
 
 // Clic sur un mot-clé manquant : il est ajouté aux compétences
+// Rubriques où l'on peut ranger un mot-clé : Compétences, listes simples, catégories
+function keywordDestinations() {
+  const dests = [{ label: 'Compétences', add: kw => state.skills.push({ name: kw, level: 3 }) }];
+  for (const sec of state.customSections) {
+    const title = sec.title || 'Rubrique';
+    if (sec.type === 'list') dests.push({ label: title, add: kw => sec.items.push({ name: kw }) });
+    if (sec.type === 'categories') {
+      for (const cat of sec.items) {
+        dests.push({ label: `${title} › ${cat.name || 'catégorie sans nom'}`,
+          add: kw => { cat.values = (cat.values || '').trim() ? `${cat.values.trim()}, ${kw}` : kw; } });
+      }
+    }
+  }
+  return dests;
+}
+
+function addKeyword(dest, kw) {
+  dest.add(kw);
+  renderList('skills');
+  renderCustomSections();
+  update();
+}
+
+let destMenu = null;
+const closeDestMenu = () => { destMenu?.remove(); destMenu = null; };
+
+function openDestMenu(chip) {
+  const kw = chip.dataset.kw;
+  const dests = keywordDestinations();
+  if (dests.length === 1) { addKeyword(dests[0], kw); return; } // pas de rubrique : direct dans Compétences
+  closeDestMenu();
+  destMenu = document.createElement('div');
+  destMenu.className = 'dest-menu';
+  destMenu.innerHTML = `<p>Ajouter « ${esc(kw)} » dans :</p>` +
+    dests.map((d, i) => `<button data-dest="${i}">${esc(d.label)}</button>`).join('');
+  document.body.appendChild(destMenu);
+  const r = chip.getBoundingClientRect();
+  const top = r.bottom + destMenu.offsetHeight + 8 > window.innerHeight ? r.top - destMenu.offsetHeight - 4 : r.bottom + 4;
+  destMenu.style.top = `${Math.max(8, top)}px`;
+  destMenu.style.left = `${Math.min(r.left, window.innerWidth - destMenu.offsetWidth - 8)}px`;
+  destMenu.addEventListener('click', e => {
+    const b = e.target.closest('[data-dest]');
+    if (!b) return;
+    addKeyword(dests[Number(b.dataset.dest)], kw);
+    closeDestMenu();
+  });
+}
+
 document.getElementById('ats-result').addEventListener('click', e => {
   const chip = e.target.closest('[data-kw]');
-  if (!chip) return;
-  state.skills.push({ name: chip.dataset.kw, level: 3 });
-  renderList('skills');
-  update();
+  if (chip) openDestMenu(chip);
 });
+document.addEventListener('click', e => {
+  if (destMenu && !destMenu.contains(e.target) && !e.target.closest('[data-kw]')) closeDestMenu();
+});
+document.querySelector('.editor').addEventListener('scroll', closeDestMenu);
+window.addEventListener('resize', closeDestMenu);
 
 // --- Barre du haut ---
 document.getElementById('btn-print').addEventListener('click', () => {

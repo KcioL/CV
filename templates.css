@@ -52,6 +52,10 @@
 .cv-lang { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-size: 9pt; }
 .cv-lang em { font-style: normal; opacity: .75; }
 
+/* Rubriques par catégories : « Data Science & BDD : Python, R, SQL » */
+.cv-cats li { font-size: 9pt; margin-bottom: 5px; line-height: 1.4; }
+.cv-cats strong { font-weight: 600; }
+
 /* Étiquettes et puces */
 .cv-tags { display: flex; flex-wrap: wrap; gap: 5px; }
 .cv-tags span { padding: 2px 9px; border-radius: 999px; font-size: 8.5pt; border: 1px solid var(--accent); color: var(--accent); }

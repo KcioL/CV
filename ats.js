@@ -460,7 +460,21 @@ const ATS = (() => {
     for (const key of ['experiences', 'education', 'skills', 'languages', 'interests']) {
       for (const item of s[key]) parts.push(...Object.values(item).filter(v => typeof v === 'string'));
     }
+    for (const sec of s.customSections || []) {
+      parts.push(sec.title);
+      for (const item of sec.items) parts.push(...Object.values(item).filter(v => typeof v === 'string'));
+    }
     return parts.join(' \n ');
+  }
+
+  // Compétences + éléments des rubriques « liste » et « catégories »
+  function countSkills(s) {
+    let n = s.skills.filter(x => x.name).length;
+    for (const sec of s.customSections || []) {
+      if (sec.type === 'list') n += sec.items.filter(x => x.name).length;
+      if (sec.type === 'categories') n += sec.items.reduce((sum, c) => sum + (c.values || '').split(',').filter(v => v.trim()).length, 0);
+    }
+    return n;
   }
 
   function runChecks(s, templateIsAts) {
@@ -472,7 +486,7 @@ const ATS = (() => {
       { ok: s.summary.trim().length >= 150, label: 'Un profil de 2 à 4 phrases (150 caractères min.)' },
       { ok: exps.length > 0 && exps.every(e => (e.description || '').trim().length >= 40), label: 'Chaque expérience a une description détaillée' },
       { ok: exps.length > 0 && exps.every(e => e.start), label: 'Des dates pour chaque expérience' },
-      { ok: s.skills.filter(x => x.name).length >= 5, label: 'Au moins 5 compétences' },
+      { ok: countSkills(s) >= 5, label: 'Au moins 5 compétences (toutes rubriques confondues)' },
       { ok: templateIsAts, label: 'Modèle facile à lire par un ATS',
         warn: 'Les mises en page à plusieurs colonnes sont parfois mal lues. Pour une candidature en ligne, préfère un modèle marqué « ATS ».' },
     ];
