@@ -37,6 +37,10 @@ Comment fonctionne la lecture (`import-cv.js`) :
 3. **Rubriques** : repérées par leur titre, même en lettres espacées (« F O R M A T I O N ») ou coupé sur deux lignes (« CENTRES / D'INTÉRÊT »).
 4. **Analyse** : dates (« 2023 – Aujourd'hui », « Avril-Juin 2025 », « sept. 2018 – juin 2021 »), poste, entreprise et lieu, descriptions, lignes coupées recollées (même quand les puces sont dessinées au lieu d'être écrites), langues et niveaux, catégories de logiciels, permis, contact (e-mail, téléphone, LinkedIn, ville).
 
+Garde-fous :
+- si la mise en page mélange les colonnes et qu'un outil (Power BI, Excel, Python…) atterrit sous « Soft skills », il est replacé dans « Logiciels & langages » ;
+- une adresse sur deux lignes (« 12 rue des Lilas » puis « 64000 Pau ») est reprise en entier.
+
 Limites : un CV scanné (image) n'a pas de texte à lire, et une mise en page très originale peut mélanger certains éléments. La photo n'est pas reprise. Il faut toujours vérifier après l'import.
 
 ## Rubriques supplémentaires

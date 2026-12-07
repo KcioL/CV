@@ -84,6 +84,8 @@ input, textarea, select {
   width: 100%;
 }
 textarea { resize: vertical; min-height: 70px; }
+textarea.address-field { min-height: 0; }
+.field-hint { color: #9ca3af; font-size: .72rem; }
 input:focus, textarea:focus, select:focus { outline: 2px solid #93c5fd; border-color: #2563eb; }
 input[type="color"] { padding: 2px; height: 36px; cursor: pointer; }
 input[type="range"] { padding: 0; accent-color: #2563eb; }

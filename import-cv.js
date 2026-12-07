@@ -140,18 +140,26 @@ const CvImport = (() => {
   //  - sinon en bandes horizontales (aux grands espaces entre blocs),
   //  - sinon lecture ligne par ligne.
   // Une colonne étroite (dates à gauche d'une expérience) n'est pas séparée : elle reste sur la même ligne que le poste.
-  function xyCut(segs, depth = 0) {
-    if (segs.length <= 1 || depth > 25) return readingOrder(segs);
+  // Couloir vertical valable (deux colonnes assez larges, pas un simple tableau aligné) ?
+  function findColumnCut(segs) {
+    if (segs.length < 2) return null;
     const width = extent(segs);
-
     const vGaps = projectionGaps(segs.map(s => [s.x0, s.x1])).filter(g => g.size >= 8).sort((a, b) => b.size - a.size);
     for (const g of vGaps) {
       const left = segs.filter(s => s.x1 <= g.at);
       const right = segs.filter(s => s.x0 >= g.at);
       if (left.length && right.length && extent(left) >= width * 0.22 && extent(right) >= width * 0.22 && !isTable(left, right)) {
-        return [...xyCut(left, depth + 1), ...xyCut(right, depth + 1)];
+        return { at: g.at, left, right };
       }
     }
+    return null;
+  }
+
+  function xyCut(segs, depth = 0) {
+    if (segs.length <= 1 || depth > 25) return readingOrder(segs);
+
+    const cut = findColumnCut(segs);
+    if (cut) return [...xyCut(cut.left, depth + 1), ...xyCut(cut.right, depth + 1)];
 
     const heights = segs.map(s => s.bottom - s.top).sort((a, b) => a - b);
     const lineHeight = heights[Math.floor(heights.length / 2)];
@@ -161,7 +169,22 @@ const CvImport = (() => {
       const bands = cuts.map(() => []).concat([[]]);
       for (const s of segs) bands[cuts.filter(c => c < s.top).length].push(s);
       const nonEmpty = bands.filter(b => b.length);
-      if (nonEmpty.length > 1) return nonEmpty.flatMap(b => xyCut(b, depth + 1));
+      if (nonEmpty.length > 1) {
+        // Bandes voisines qui ont les mêmes colonnes → on les regroupe, pour lire chaque colonne en entier.
+        // Sinon, quand les espaces des deux colonnes tombent à la même hauteur, la colonne de droite
+        // se retrouverait mélangée sous un titre de la colonne de gauche.
+        const groups = [];
+        for (const band of nonEmpty) {
+          const last = groups[groups.length - 1];
+          if (last && last.cut && findColumnCut(band) && findColumnCut(last.segs.concat(band))) {
+            last.segs = last.segs.concat(band);
+          } else {
+            groups.push({ segs: band, cut: !!findColumnCut(band) });
+          }
+        }
+        if (groups.length > 1) return groups.flatMap(g => xyCut(g.segs, depth + 1));
+        return nonEmpty.flatMap(band => xyCut(band, depth + 1));
+      }
     }
     return readingOrder(segs);
   }
@@ -234,6 +257,12 @@ const CvImport = (() => {
   const HEADING_KEYS = Object.entries(HEADINGS)
     .flatMap(([key, list]) => list.map(prefix => ({ key, prefix })))
     .sort((a, b) => b.prefix.length - a.prefix.length);
+
+  // Vocabulaire pour distinguer un savoir-être d'un outil / langage
+  const SOFT_RE = /(ecoute|equipe|autonom|rigueur|rigoureu|curios|adapta|communica|organis|creativ|leadership|apprentissage|apprendre|ponctu|empath|patien|perseveran|stress|sens d|sens de|esprit|capacite|motiv|dynami|polyvalen|initiative|diplomat|bienveill|fiab|resilien|confiance|gestion du temps|prise de parole|pedagog|aisance|relationnel|synthese|critique|implication|investi|serieux|soft|learner|team|calme|reactivite|methodi|minuti|perfectionn|collaborat|cooperat|ouverture)/;
+  const TECH_RE = /(python|\bsql\b|nosql|mysql|postgre|mongo|oracle|excel|\bvba\b|power ?bi|power query|\bdax\b|tableau|qlik|looker|html|\bcss\b|javascript|\bjs\b|typescript|\bphp\b|\bjava\b|c\+\+|c#|\br\b|r ?studio|matlab|\bsas\b|spss|stata|pandas|numpy|pytorch|tensorflow|scikit|spark|hadoop|airflow|\bdbt\b|snowflake|bigquery|databricks|docker|kubernetes|\bgit\b|github|gitlab|linux|windows|mac ?os|office|\bword\b|powerpoint|outlook|google (sheets|docs|analytics|apps)|apps script|figma|photoshop|illustrator|indesign|canva|premiere|after effects|davinci|blender|autocad|solidworks|catia|revit|sketchup|\bsap\b|salesforce|hubspot|jira|notion|trello|wordpress|shopify|react|angular|vue|node|django|flask|laravel|symfony|\baws\b|azure|\bgcp\b|terraform|ansible|jenkins|\bapi\b|json|\bxml\b|latex|arduino|unity|unreal|labview|\bsage\b|cegid|zapier|\bn8n\b|ms project|visio|sharepoint|talend|ssis|knime|alteryx|minitab|\blims\b|\berp\b|\bcrm\b|logiciel|langage|programmation|\/)/;
+  const looksSoft = t => SOFT_RE.test(norm(t));
+  const looksTech = t => !looksSoft(t) && TECH_RE.test(norm(t));
 
   const CUSTOM_TITLES = { soft: 'Soft skills', tools: 'Logiciels & langages', certifs: 'Certifications',
     projects: 'Projets', volunteer: 'Bénévolat & associatif', misc: 'Divers' };
@@ -493,8 +522,13 @@ const CvImport = (() => {
     p.phone = (allText.match(PHONE_RE) || [''])[0].trim();
     const urls = withoutEmail(allText).match(new RegExp(URL_RE.source, 'gi')) || [];
     p.website = urls.find(u => /linkedin/i.test(u)) || urls[0] || '';
-    const addressLine = lines.find(l => looksLikeAddress(l.text));
-    if (addressLine) p.address = addressLine.text.replace(CONTACT_LABEL_RE, '').trim();
+    const addressIdx = lines.findIndex(l => looksLikeAddress(l.text));
+    const addressLine = lines[addressIdx];
+    const STREET_RE = /^\d+[\s,]*(bis|ter)?[\s,]*(rue|avenue|av\.|bd|boulevard|chemin|all[ée]e|impasse|place|route|quai|cours|r[ée]sidence|lotissement|lieu[- ]dit)\b/i;
+    const streetLine = addressIdx > 0 && STREET_RE.test(lines[addressIdx - 1].text) ? lines[addressIdx - 1] : null;
+    if (addressLine) {
+      p.address = (streetLine ? streetLine.text + '\n' : '') + addressLine.text.replace(CONTACT_LABEL_RE, '').trim();
+    }
 
     // Nom (le plus gros texte en haut) et titre (la ligne qui suit)
     const nameIdx = findNameIndex(lines);
@@ -517,7 +551,7 @@ const CvImport = (() => {
       const text = line.text;
       const next = lines[i + 1]?.text || '';
       if (i === nameIdx) { current = nameBucket = { key: 'header', lines: [] }; buckets.push(current); return; }
-      if (line === addressLine || isContactOnly(text)) return;
+      if (line === addressLine || line === streetLine || isContactOnly(text)) return;
       if ((EMAIL_RE.test(text) || PHONE_RE.test(text)) && words(text).length <= 16) {
         // « sophie@mail.fr | 06 11 22 33 44 | 33000 Bordeaux » : on garde l'adresse, on écarte la ligne
         const part = text.split(/\s[|•·–-]\s|\s{2,}/).find(x => looksLikeAddress(x.trim()));
@@ -586,9 +620,24 @@ const CvImport = (() => {
           result.skills.push(...listItems(plain).filter(x => words(x).length <= 8).map(name => ({ name, level: 3 })));
           break;
         }
-        case 'soft':
-          custom('soft', 'list').items.push(...listItems(b.lines).map(name => ({ name })));
+        case 'soft': {
+          // Garde-fou : un outil arrivé ici par erreur (mise en page en colonnes) part dans « Logiciels & langages »
+          const strayTools = [];
+          for (const { text } of mergeContinuations(b.lines)) {
+            const t = stripBullet(text);
+            const labelled = t.match(/^([^:]{2,50}):\s*(\S.*)$/);
+            if (labelled && looksTech(labelled[2]) && !looksSoft(labelled[1])) {
+              custom('tools', 'categories').items.push({ name: labelled[1].trim(), values: labelled[2].trim() });
+              continue;
+            }
+            for (const name of listItems([text])) {
+              if (looksTech(name)) strayTools.push(name.replace(/\.$/, ''));
+              else custom('soft', 'list').items.push({ name });
+            }
+          }
+          if (strayTools.length) custom('tools', 'categories').items.push({ name: 'Autres outils', values: strayTools.join(', ') });
           break;
+        }
         case 'tools':
           custom('tools', 'categories').items.push(...parseCategories(b.lines));
           break;

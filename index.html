@@ -115,8 +115,10 @@
           <label class="full">Poste / titre <input type="text" data-personal="jobTitle" placeholder="Reprends l'intitulé exact de l'offre"></label>
           <label>E-mail <input type="email" data-personal="email"></label>
           <label>Téléphone <input type="tel" data-personal="phone"></label>
-          <label>Ville / adresse <input type="text" data-personal="address"></label>
-          <label>Site web / LinkedIn <input type="text" data-personal="website"></label>
+          <label class="full">Site web / LinkedIn <input type="text" data-personal="website"></label>
+          <label class="full">Adresse <small class="field-hint">(Entrée pour passer à la ligne)</small>
+            <textarea data-personal="address" rows="2" class="address-field" placeholder="12 rue des Lilas&#10;64000 Pau"></textarea>
+          </label>
         </div>
       </section>
 

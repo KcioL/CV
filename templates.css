@@ -26,8 +26,8 @@
 .cv-photo.square { border-radius: 8px; }
 
 /* Contact */
-.cv-contact li { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 9pt; word-break: break-word; }
-.cv-contact svg { width: 12px; height: 12px; fill: currentColor; flex-shrink: 0; }
+.cv-contact li { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 5px; font-size: 9pt; word-break: break-word; }
+.cv-contact svg { width: 12px; height: 12px; margin-top: .2em; fill: currentColor; flex-shrink: 0; }
 
 /* Expériences / formations */
 .cv-entry { margin-bottom: 11px; break-inside: avoid; }

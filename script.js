@@ -170,7 +170,7 @@ function contactHTML(s) {
   const items = ['email', 'phone', 'address', 'website'].filter(k => s.personal[k]);
   if (!items.length) return '';
   return `<ul class="cv-contact">${items.map(k =>
-    `<li>${ICONS[k]}<span>${esc(s.personal[k])}</span></li>`).join('')}</ul>`;
+    `<li>${ICONS[k]}<span>${multiline(s.personal[k].trim())}</span></li>`).join('')}</ul>`;
 }
 
 // Expériences et formations (même structure, champs différents)
@@ -275,7 +275,8 @@ const TEMPLATES = {
 
   ats: { name: 'Simple', ats: true, render: s => {
     const p = s.personal;
-    const contact = ['email', 'phone', 'address', 'website'].map(k => p[k]).filter(Boolean).map(esc).join('  |  ');
+    const contact = ['email', 'phone', 'address', 'website'].map(k => (p[k] || '').trim().replace(/\s*\n\s*/g, ', '))
+      .filter(Boolean).map(esc).join('  |  ');
     const skills = plainList(s.skills);
     const langs = plainList(s.languages, true);
     const interests = plainList(s.interests);
