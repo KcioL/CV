@@ -231,6 +231,7 @@ select:disabled { opacity: .5; }
   .layout { display: block; height: auto; }
   .preview-wrap { display: block; padding: 0; overflow: visible; }
   .cv { box-shadow: none !important; }
+  .cv.fits-page { height: calc(297mm / var(--zoom)); overflow: hidden; } /* évite une page 2 due aux arrondis */
   .fit-status, .page-marks { display: none !important; }
   .cv-stage { position: static; }
   .cv-photo.placeholder { display: none !important; }

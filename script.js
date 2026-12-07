@@ -171,11 +171,30 @@ function photoHTML(s) {
 // Coordonnées affichées en haut du CV, dans cet ordre
 const CONTACT_FIELDS = ['email', 'phone', 'address', 'website', 'license'];
 
-function contactHTML(s) {
+// Lien cliquable pour une coordonnée (conservé dans le PDF « Enregistrer au format PDF »)
+function contactLink(key, value) {
+  const v = value.trim();
+  if (key === 'email' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return `mailto:${v}`;
+  if (key === 'phone') { const digits = v.replace(/[^\d+]/g, ''); return digits.length >= 6 ? `tel:${digits}` : ''; }
+  if (key === 'website' && !/\s/.test(v)) {
+    if (/^https?:\/\//i.test(v)) return v;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return ''; // autre protocole (javascript:, data:…) : pas de lien
+    return `https://${v}`;
+  }
+  return '';
+}
+
+// Coordonnées avec icônes. singleLine : adresse sur une ligne (« rue, code postal ville »)
+function contactHTML(s, { singleLine = false } = {}) {
   const items = CONTACT_FIELDS.filter(k => (s.personal[k] || '').trim());
   if (!items.length) return '';
-  return `<ul class="cv-contact">${items.map(k =>
-    `<li>${ICONS[k]}<span>${multiline(s.personal[k].trim())}</span></li>`).join('')}</ul>`;
+  return `<ul class="cv-contact">${items.map(k => {
+    const raw = s.personal[k].trim();
+    const text = singleLine ? esc(raw.replace(/\s*\n\s*/g, ', ')) : multiline(raw);
+    const href = contactLink(k, raw);
+    const content = href ? `<a href="${esc(href)}" class="cv-link cv-link-${k}" target="_blank" rel="noopener">${text}</a>` : text;
+    return `<li class="cv-contact-${k}">${ICONS[k]}<span>${content}</span></li>`;
+  }).join('')}</ul>`;
 }
 
 // Expériences et formations (même structure, champs différents)
@@ -297,8 +316,6 @@ const TEMPLATES = {
 
   ats: { name: 'Simple', ats: true, render: s => {
     const p = s.personal;
-    const contact = CONTACT_FIELDS.map(k => (p[k] || '').trim().replace(/\s*\n\s*/g, ', '))
-      .filter(Boolean).map(esc).join('  |  ');
     const skills = plainList(s.skills);
     const langs = plainList(s.languages, true);
     const interests = plainList(s.interests);
@@ -308,7 +325,7 @@ const TEMPLATES = {
         <div>
           <h1 class="cv-name">${fullName(s)}</h1>
           <p class="cv-job">${esc(p.jobTitle)}</p>
-          ${contact ? `<p class="contact-line">${contact}</p>` : ''}
+          ${contactHTML(s, { singleLine: true })}
         </div>
       </header>
       ${section('Profil', summaryHTML(s))}
@@ -502,37 +519,49 @@ function renderCV() {
 }
 
 /* --- Tenir sur une page ---
-   On cherche la plus grande réduction (de 100 % à 80 %) qui fait tenir le contenu dans une page A4.
+   1. D'abord on resserre les espacements verticaux (jusqu'à 55 %, pour que les rubriques restent séparées) ;
+   2. seulement si ça ne suffit pas, on réduit le texte (jamais sous 90 %, pour rester lisible).
    Pour mesurer, on calcule la mise en page à la largeur 210mm / zoom sans réduction,
    puis on multiplie la hauteur par le zoom (même résultat que la réduction, mais mesurable partout). */
 const A4_HEIGHT_PX = 297 * 96 / 25.4;
-const MIN_ZOOM = 0.8; // en dessous, le texte devient trop petit pour être lu confortablement
+const MIN_SPACE = 0.55;
+const MIN_ZOOM = 0.9;
 
-function contentHeightAt(zoom) {
+function contentHeightAt(zoom, space = 1) {
   cv.style.setProperty('--zoom', 1);
+  cv.style.setProperty('--space', space);
   cv.style.width = `calc(210mm / ${zoom})`;
   cv.classList.add('measuring');
-  const h = cv.offsetHeight * zoom;
+  const h = cv.getBoundingClientRect().height * zoom; // mesure précise (offsetHeight arrondit au pixel)
   cv.classList.remove('measuring');
   cv.style.width = '';
   return h;
 }
 
+// Plus grande valeur entre min et 1 pour laquelle fits(valeur) est vrai (recherche par dichotomie)
+function largestFitting(fits, min) {
+  let lo = min, hi = 1;
+  for (let i = 0; i < 8; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+  return Math.floor(lo * 200) / 200;
+}
+
 function fitToPage() {
-  let zoom = 1;
-  const fits = z => contentHeightAt(z) <= A4_HEIGHT_PX + 0.5;
-  if (state.fitOnePage && !fits(1)) {
-    if (!fits(MIN_ZOOM)) zoom = MIN_ZOOM;
-    else {
-      let lo = MIN_ZOOM, hi = 1;
-      for (let i = 0; i < 8; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
-      zoom = Math.floor(lo * 200) / 200; // arrondi à 0,5 % près, vers le bas
+  let zoom = 1, space = 1;
+  // Marge de sécurité de 2 px : un dépassement de moins d'un pixel suffit à envoyer un bloc en page 2
+  const fits = (z, sp) => contentHeightAt(z, sp) <= A4_HEIGHT_PX - 2;
+  if (state.fitOnePage && !fits(1, 1)) {
+    if (fits(1, MIN_SPACE)) {
+      space = largestFitting(sp => fits(1, sp), MIN_SPACE);                 // les espaces suffisent
+    } else {
+      space = MIN_SPACE;
+      zoom = fits(MIN_ZOOM, MIN_SPACE) ? largestFitting(z => fits(z, MIN_SPACE), MIN_ZOOM) : MIN_ZOOM;
     }
   }
+  const height = contentHeightAt(zoom, space);
   cv.style.setProperty('--zoom', zoom);
-  const height = contentHeightAt(zoom);
-  cv.style.setProperty('--zoom', zoom);
+  cv.style.setProperty('--space', space);
   const pages = Math.max(1, Math.ceil((height - 0.5) / A4_HEIGHT_PX));
+  cv.classList.toggle('fits-page', pages === 1); // à l'impression : calé exactement sur une page A4
 
   // Indicateur au-dessus de l'aperçu
   const status = document.getElementById('fit-status');
@@ -540,11 +569,14 @@ function fitToPage() {
   if (pages > 1) {
     status.className = 'fit-status over';
     status.textContent = state.fitOnePage
-      ? `⚠️ ${pages} pages même réduit à ${percent} % : raccourcis un peu le contenu, ou choisis un modèle à deux colonnes`
+      ? `⚠️ ${pages} pages même en resserrant au maximum : raccourcis un peu le contenu, ou choisis un modèle à deux colonnes`
       : `📄 ${pages} pages : coche « Tenir sur une page » pour tout faire tenir sur une page`;
   } else if (zoom < 1) {
     status.className = 'fit-status shrunk';
-    status.textContent = `📏 Tient sur 1 page (taille réduite à ${percent} %)`;
+    status.textContent = `📏 Tient sur 1 page : espaces resserrés et texte à ${percent} %`;
+  } else if (space < 1) {
+    status.className = 'fit-status shrunk';
+    status.textContent = '📏 Tient sur 1 page : espaces resserrés, texte en taille normale';
   } else {
     status.className = 'fit-status';
     status.textContent = '✅ Tient sur 1 page';

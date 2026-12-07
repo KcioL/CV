@@ -86,11 +86,16 @@ Précautions :
 Le champ de recherche filtre les métiers par nom, par domaine ou par mot-clé. Pour ajouter un métier, ajoute une ligne dans `jobs.js`.
 
 ## Tenir sur une page
-L'option **« Tenir sur une page »** (panneau Modèle, cochée par défaut) réduit tout le CV proportionnellement (textes, marges, photo) juste ce qu'il faut pour qu'il tienne sur une page A4. Elle ne descend jamais sous 80 %, pour que le texte reste lisible.
+L'option **« Tenir sur une page »** (panneau Modèle, cochée par défaut) ajuste le CV en deux temps :
+1. **les espacements verticaux d'abord** (marges entre rubriques, expériences, en-tête), resserrés jusqu'à 55 % au maximum pour que les rubriques restent bien séparées ;
+2. **le texte ensuite**, seulement si ça ne suffit pas, et jamais sous 90 % pour rester lisible. À 100 %, le texte principal fait 9,5 à 10 pt.
 
-Un indicateur au-dessus de l'aperçu affiche l'état : ✅ tient sur 1 page, 📏 réduit à X %, ou ⚠️ 2 pages. Dans ce dernier cas, une ligne rouge montre où commence la page 2.
+Un indicateur au-dessus de l'aperçu affiche l'état : ✅ tient sur 1 page, 📏 espaces resserrés (et éventuellement texte réduit), ou ⚠️ 2 pages. Dans ce dernier cas, une ligne rouge montre où commence la page 2.
 
-Technique : la mise en page est calculée plus large (210 mm ÷ zoom) puis réduite avec `zoom`, donc la largeur finale reste exactement 210 mm. La meilleure réduction est trouvée par dichotomie.
+Technique :
+- les marges, retraits et écarts verticaux de `templates.css` sont multipliés par `--space`, et le texte est réduit avec `zoom` ;
+- la mise en page est calculée plus large (210 mm ÷ zoom), donc la largeur finale reste exactement 210 mm ;
+- les meilleures valeurs sont trouvées par dichotomie, avec une marge de sécurité de 2 px. À l'impression, un CV d'une page est calé exactement sur la hauteur A4.
 
 ## Importer une offre en 1 clic
 Les offres sont souvent découpées en blocs repliables (« Voir plus », « Le profil recherché »…) et pénibles à copier. Le panneau ATS propose donc un bouton **📥 Importer l'offre** à glisser dans la barre de favoris (un « bookmarklet »).

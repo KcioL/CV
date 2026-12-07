@@ -230,7 +230,8 @@ const CvImport = (() => {
     return rest.length < 3;
   }
   const looksLikeAddress = t => words(t).length <= 10 && !EMAIL_RE.test(t) &&
-    (/\b\d{5}\b/.test(t) && /\p{L}{3}/u.test(t) || /^[\p{Lu}][\p{L}' -]+,\s*(France|Belgique|Suisse|Luxembourg|Canada)\b/u.test(t));
+    (/\b\d{5}\b/.test(t) && /\p{L}{3}/u.test(t) || /^[\p{Lu}][\p{L}' -]+,\s*(France|Belgique|Suisse|Luxembourg|Canada)\b/u.test(t) ||
+     /^[\p{Lu}][\p{L}'’ -]+\s*\((?:\d{2,3}|2A|2B)\)$/u.test(t)); // « Navailles-Angos (64) »
 
 
   /* =========================================================
