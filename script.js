@@ -69,7 +69,7 @@ const SECTION_TYPES = {
   ] },
   categories: { label: 'Liste par catégories', fields: [
     { key: 'name', label: 'Catégorie', placeholder: 'Ex. : Data Science & BDD', full: true },
-    { key: 'values', label: 'Éléments (séparés par des virgules)', placeholder: 'Python, R, SQL…', full: true },
+    { key: 'values', label: 'Éléments (une virgule = un tiret)', placeholder: 'Python (Pandas, Numpy), R, SQL…', full: true },
   ] },
   entries: { label: 'Entrées détaillées (dates, description)', fields: [
     { key: 'title', label: 'Intitulé' },
@@ -219,13 +219,30 @@ function bulletsHTML(items) {
   return html ? `<ul class="cv-list">${html}</ul>` : '';
 }
 
+// « Python (Numpy, Pandas), R, SQL. » → ['Python (Numpy, Pandas)', 'R', 'SQL']
+// (les virgules entre parenthèses ne coupent pas)
+const splitValues = values => String(values || '')
+  .split(/[,;](?![^(]*\))/)
+  .map(v => v.trim().replace(/\.$/, '').trim())
+  .filter(Boolean);
+
 // Contenu d'une rubrique supplémentaire selon son format
 function customBody(sec, plain = false) {
   if (sec.type === 'entries') return entriesHTML(sec.items, 'title', 'org');
   if (sec.type === 'categories') {
-    const rows = sec.items.filter(it => it.name || it.values).map(it =>
-      `<li>${it.name ? `<strong>${esc(it.name)} :</strong> ` : ''}${esc(it.values)}</li>`).join('');
-    return rows ? `<ul class="cv-cats">${rows}</ul>` : '';
+    const cats = sec.items.filter(it => it.name || it.values);
+    if (!cats.length) return '';
+    // Affichage en ligne : « Catégorie : a, b, c »
+    if (sec.display === 'inline') {
+      return `<ul class="cv-cats">${cats.map(it =>
+        `<li>${it.name ? `<strong>${esc(it.name)} :</strong> ` : ''}${esc(it.values)}</li>`).join('')}</ul>`;
+    }
+    // Affichage par défaut : la catégorie en gras, puis un tiret par logiciel / langage
+    return `<div class="cv-cats-list">${cats.map(it => {
+      const items = splitValues(it.values);
+      return `<div class="cv-cat">${it.name ? `<strong>${esc(it.name)}</strong>` : ''}${items.length
+        ? `<ul class="cv-dash">${items.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}</div>`;
+    }).join('')}</div>`;
   }
   if (plain) { const txt = plainList(sec.items); return txt && `<p>${txt}</p>`; }
   return bulletsHTML(sec.items);
@@ -614,6 +631,13 @@ function renderCustomSections() {
         <select data-sec-type>${Object.entries(SECTION_TYPES).map(([id, t]) =>
           `<option value="${id}" ${id === sec.type ? 'selected' : ''}>${t.label}</option>`).join('')}</select>
       </label>
+      ${sec.type === 'categories' ? `
+      <label class="type-row">Affichage
+        <select data-sec-display>
+          <option value="list" ${sec.display !== 'inline' ? 'selected' : ''}>Liste à tirets (un élément par ligne)</option>
+          <option value="inline" ${sec.display === 'inline' ? 'selected' : ''}>En ligne (« Catégorie : a, b, c »)</option>
+        </select>
+      </label>` : ''}
       <div class="list">${sec.items.length ? sec.items.map((item, i) => `
         <div class="item">
           <div class="item-actions">
@@ -781,6 +805,11 @@ customContainer.addEventListener('input', e => {
 });
 
 customContainer.addEventListener('change', e => {
+  if (e.target.hasAttribute('data-sec-display')) {
+    secOf(e.target).display = e.target.value;
+    update();
+    return;
+  }
   if (!e.target.hasAttribute('data-sec-type')) return;
   const sec = secOf(e.target);
   sec.type = e.target.value;

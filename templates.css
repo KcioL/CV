@@ -56,6 +56,12 @@
 .cv-cats li { font-size: 9pt; margin-bottom: 5px; line-height: 1.4; }
 .cv-cats strong { font-weight: 600; }
 
+/* Rubriques par catégories, en liste à tirets */
+.cv-cat { margin-bottom: 7px; font-size: 9pt; line-height: 1.35; break-inside: avoid; }
+.cv-cat strong { display: block; font-weight: 600; margin-bottom: 2px; }
+.cv-dash li { position: relative; padding-left: 12px; margin-bottom: 1px; }
+.cv-dash li::before { content: '–'; position: absolute; left: 0; color: var(--accent); }
+
 /* Étiquettes et puces */
 .cv-tags { display: flex; flex-wrap: wrap; gap: 5px; }
 .cv-tags span { padding: 2px 9px; border-radius: 999px; font-size: 8.5pt; border: 1px solid var(--accent); color: var(--accent); }
@@ -76,7 +82,8 @@
 .tpl-moderne .side .cv-bar { background: rgba(255, 255, 255, .25); }
 .tpl-moderne .side .cv-bar span { background: #fff; }
 .tpl-moderne .side .cv-tags span { border-color: rgba(255, 255, 255, .6); color: #fff; }
-.tpl-moderne .side .cv-list li::before { color: rgba(255, 255, 255, .8); }
+.tpl-moderne .side .cv-list li::before,
+.tpl-moderne .side .cv-dash li::before { color: rgba(255, 255, 255, .8); }
 
 .tpl-moderne .main { padding: 36px 30px; }
 .tpl-moderne .cv-name { font-size: 24pt; font-weight: 700; line-height: 1.1; color: #111827; }
@@ -220,6 +227,7 @@
 }
 .tpl-sombre .side .cv-bar { background: rgba(255, 255, 255, .15); }
 .tpl-sombre .side .cv-bar span { background: color-mix(in srgb, var(--accent) 70%, white); }
+.tpl-sombre .side .cv-dash li::before,
 .tpl-sombre .side .cv-list li::before { color: color-mix(in srgb, var(--accent) 70%, white); }
 .tpl-sombre .side .cv-tags span { border-color: rgba(255, 255, 255, .4); color: #e5e7eb; }
 .tpl-sombre .main { padding: 36px 30px; }
