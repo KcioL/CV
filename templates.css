@@ -76,6 +76,7 @@
 .tpl-moderne .side .cv-bar { background: rgba(255, 255, 255, .25); }
 .tpl-moderne .side .cv-bar span { background: #fff; }
 .tpl-moderne .side .cv-tags span { border-color: rgba(255, 255, 255, .6); color: #fff; }
+.tpl-moderne .side .cv-list li::before { color: rgba(255, 255, 255, .8); }
 
 .tpl-moderne .main { padding: 36px 30px; }
 .tpl-moderne .cv-name { font-size: 24pt; font-weight: 700; line-height: 1.1; color: #111827; }
@@ -219,6 +220,7 @@
 }
 .tpl-sombre .side .cv-bar { background: rgba(255, 255, 255, .15); }
 .tpl-sombre .side .cv-bar span { background: color-mix(in srgb, var(--accent) 70%, white); }
+.tpl-sombre .side .cv-list li::before { color: color-mix(in srgb, var(--accent) 70%, white); }
 .tpl-sombre .side .cv-tags span { border-color: rgba(255, 255, 255, .4); color: #e5e7eb; }
 .tpl-sombre .main { padding: 36px 30px; }
 .tpl-sombre .cv-name { font-size: 26pt; font-weight: 800; line-height: 1.1; color: #111827; }

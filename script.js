@@ -999,6 +999,101 @@ document.getElementById('btn-example').addEventListener('click', () => {
   update();
 });
 
+// --- Sauvegarde et import de CV ---
+
+// Sauvegarde : tout le CV (photo comprise) dans un fichier .json, sur l'ordinateur de l'utilisateur
+document.getElementById('btn-save-json').addEventListener('click', () => {
+  const name = `${state.personal.firstName} ${state.personal.lastName}`.trim().replace(/[^\p{L}\p{N} _-]/gu, '') || 'mon CV';
+  const blob = new Blob([JSON.stringify({ app: 'generateur-cv', version: 1, cv: state }, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `CV ${name}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+});
+
+const importModal = document.getElementById('import-modal');
+const importBody = document.getElementById('import-modal-body');
+const importInput = document.getElementById('import-cv-input');
+let pendingImport = null;
+
+const showModal = html => { importBody.innerHTML = html; importModal.hidden = false; };
+const closeModal = () => { importModal.hidden = true; pendingImport = null; };
+
+document.getElementById('btn-import-cv').addEventListener('click', () => importInput.click());
+importModal.addEventListener('click', e => {
+  if (e.target === importModal || e.target.closest('[data-modal-close]')) closeModal();
+  if (e.target.closest('[data-modal-apply]') && pendingImport) { applyImport(pendingImport); closeModal(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !importModal.hidden) closeModal(); });
+
+// Remplace le CV actuel par les données importées (l'apparence choisie est gardée)
+function applyImport(data, keepAppearance = true) {
+  const { template, color, font, photoShape, showPhoto, photo } = state;
+  const appearance = keepAppearance ? { template, color, font, photoShape, showPhoto, photo } : {};
+  const base = structuredClone(EMPTY_STATE);
+  state = { ...base, ...appearance, ...data, personal: { ...base.personal, ...(data.personal || {}) } };
+  for (const key of ['experiences', 'education', 'skills', 'languages', 'interests', 'customSections']) {
+    if (!Array.isArray(state[key])) state[key] = [];
+  }
+  if (!TEMPLATES[state.template]) state.template = 'moderne';
+  syncEditor();
+  update();
+}
+
+importInput.addEventListener('change', async () => {
+  const file = importInput.files[0];
+  importInput.value = '';
+  if (!file) return;
+
+  // Sauvegarde .json : restauration à l'identique
+  if (file.name.toLowerCase().endsWith('.json')) {
+    try {
+      const json = JSON.parse(await file.text());
+      const cvData = json.cv || json;
+      if (!cvData.personal) throw new Error();
+      if (!confirm('Remplacer le CV actuel par cette sauvegarde ?')) return;
+      applyImport(cvData, false);
+    } catch {
+      alert("Ce fichier .json n'est pas une sauvegarde de CV valide.");
+    }
+    return;
+  }
+
+  showModal(`<h2 id="import-modal-title">Lecture de ton CV…</h2><div class="spinner"></div>
+    <p style="text-align:center">« ${esc(file.name)} »</p>`);
+  try {
+    const { data } = await CvImport.readFile(file);
+    pendingImport = data;
+    const p = data.personal;
+    const n = (count, one, many) => `${count} ${count > 1 ? many : one}`;
+    const row = (ok, label) => `<li class="${ok ? '' : 'missing'}">${ok ? '✅' : '➖'} ${label}</li>`;
+    const softItems = data.customSections.map(sec => `${esc(sec.title)} (${sec.items.length})`).join(', ');
+    showModal(`
+      <h2 id="import-modal-title">Voici ce que j'ai trouvé</h2>
+      <ul>
+        ${row(p.firstName || p.lastName, `Nom : <strong>${esc(`${p.firstName} ${p.lastName}`.trim()) || 'non trouvé'}</strong>`)}
+        ${row(p.jobTitle, `Titre : ${esc(p.jobTitle) || 'non trouvé'}`)}
+        ${row(p.email || p.phone, `Contact : ${esc([p.email, p.phone, p.website].filter(Boolean).join(' · ')) || 'non trouvé'}`)}
+        ${row(data.summary, `Profil : ${data.summary ? esc(data.summary.slice(0, 70)) + '…' : 'non trouvé'}`)}
+        ${row(data.experiences.length, n(data.experiences.length, 'expérience', 'expériences'))}
+        ${row(data.education.length, n(data.education.length, 'formation', 'formations'))}
+        ${row(data.skills.length, n(data.skills.length, 'compétence', 'compétences'))}
+        ${row(data.languages.length, n(data.languages.length, 'langue', 'langues'))}
+        ${row(data.interests.length, n(data.interests.length, "centre d'intérêt", "centres d'intérêt"))}
+        ${softItems ? row(true, `Rubriques : ${softItems}`) : ''}
+      </ul>
+      <p class="warn">⚠️ La lecture automatique peut se tromper, surtout avec les mises en page en colonnes. Vérifie chaque rubrique après l'import. La photo n'est pas reprise : ajoute-la à nouveau.</p>
+      <div class="modal-actions">
+        <button class="btn" data-modal-close>Annuler</button>
+        <button class="btn primary" data-modal-apply>Remplacer mon CV par ces informations</button>
+      </div>`);
+  } catch (err) {
+    showModal(`<h2 id="import-modal-title">Import impossible</h2><p>${esc(err.message || 'Le fichier n’a pas pu être lu.')}</p>
+      <div class="modal-actions"><button class="btn" data-modal-close>Fermer</button></div>`);
+  }
+});
+
 window.addEventListener('resize', scaleThumbs);
 
 

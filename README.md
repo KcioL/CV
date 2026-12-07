@@ -14,6 +14,7 @@ Ouvre `index.html` dans ton navigateur, ou utilise l'extension **Live Server** d
 | `templates.css` | Style de chaque modèle de CV (`.tpl-moderne`, `.tpl-classique`…) |
 | `script.js` | Les données (`state`), les modèles (`TEMPLATES`) et les événements |
 | `jobs.js` | Les mots-clés de 171 métiers classés en 18 domaines (facile à compléter) |
+| `import-cv.js` | Lecture d'un CV existant (PDF, Word .docx) pour pré-remplir le formulaire |
 | `import-offre.js` | Le bouton « Importer l'offre » à glisser dans les favoris |
 | `ats.js` | L'analyse ATS : score, mots-clés présents ou manquants, bonnes pratiques |
 
@@ -23,6 +24,20 @@ Ouvre `index.html` dans ton navigateur, ou utilise l'extension **Live Server** d
 3. `renderCV()` appelle la fonction du modèle choisi, qui transforme `state` en HTML.
 
 Les données ne sont jamais mélangées à la présentation : changer de modèle ne fait que changer la fonction qui les affiche.
+
+## Importer un CV existant / sauvegarder
+- **💾 Sauvegarder** : enregistre tout le CV, photo comprise, dans un fichier `.json` sur ton ordinateur.
+- **📂 Importer un CV** :
+  - une sauvegarde `.json` est restaurée à l'identique ;
+  - un **PDF** ou un **Word (.docx)** est lu et le formulaire est pré-rempli. Une fenêtre résume ce qui a été trouvé avant de remplacer quoi que ce soit.
+
+Comment fonctionne la lecture (`import-cv.js`) :
+1. **Extraction du texte** avec [pdf.js](https://mozilla.github.io/pdf.js/) (PDF) ou [mammoth](https://github.com/mwilliamson/mammoth.js) (Word). Ces bibliothèques sont chargées depuis cdnjs, seulement au premier import.
+2. **Ordre de lecture** : un PDF ne connaît que la position des mots. Un découpage « XY-cut » sépare la colonne latérale, les sous-colonnes et les blocs. Une colonne étroite (dates à gauche) ou un tableau aligné (« Français …… Courant ») n'est pas découpé.
+3. **Rubriques** : repérées par leur titre, même en lettres espacées (« F O R M A T I O N ») ou coupé sur deux lignes (« CENTRES / D'INTÉRÊT »).
+4. **Analyse** : dates (« 2023 – Aujourd'hui », « Avril-Juin 2025 », « sept. 2018 – juin 2021 »), poste, entreprise et lieu, descriptions, lignes coupées recollées (même quand les puces sont dessinées au lieu d'être écrites), langues et niveaux, catégories de logiciels, permis, contact (e-mail, téléphone, LinkedIn, ville).
+
+Limites : un CV scanné (image) n'a pas de texte à lire, et une mise en page très originale peut mélanger certains éléments. La photo n'est pas reprise. Il faut toujours vérifier après l'import.
 
 ## Rubriques supplémentaires
 En plus des rubriques de base, on peut en ajouter autant qu'on veut, en partant d'un modèle prêt à l'emploi (Soft skills, Logiciels & langages, Certifications, Projets, Bénévolat) ou d'une rubrique libre. Chaque rubrique a un titre modifiable et l'un de ces 3 formats :

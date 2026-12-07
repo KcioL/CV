@@ -18,6 +18,9 @@
   <header class="topbar">
     <h1>Générateur de CV</h1>
     <div class="topbar-actions">
+      <button class="btn" id="btn-import-cv" title="Reprendre les informations d'un CV existant (PDF, Word .docx) ou d'une sauvegarde">📂 Importer un CV</button>
+      <input type="file" id="import-cv-input" accept=".pdf,.docx,.doc,.json,application/pdf" hidden>
+      <button class="btn" id="btn-save-json" title="Enregistrer ce CV dans un fichier pour le rouvrir plus tard">💾 Sauvegarder</button>
       <button class="btn" id="btn-example">Remplir avec l'exemple</button>
       <button class="btn" id="btn-reset">Tout effacer</button>
       <button class="btn primary" id="btn-print">Télécharger en PDF</button>
@@ -163,7 +166,7 @@
       </section>
       <div id="custom-sections" class="custom-sections"></div>
 
-      <p class="privacy">🔒 Tout reste dans ton navigateur : aucune donnée n'est envoyée ni enregistrée.</p>
+      <p class="privacy">🔒 Tout reste dans ton navigateur : aucune donnée n'est envoyée ni enregistrée.<br>Pense à cliquer sur « 💾 Sauvegarder » pour garder ton CV et le modifier plus tard.</p>
     </aside>
 
     <!-- ========== APERÇU DU CV ========== -->
@@ -173,9 +176,17 @@
 
   </main>
 
+  <!-- Fenêtre d'import de CV -->
+  <div class="modal" id="import-modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+      <div id="import-modal-body"></div>
+    </div>
+  </div>
+
   <!-- L'ordre compte : les mots-clés, puis l'analyse ATS, puis l'application -->
   <script src="jobs.js"></script>
   <script src="import-offre.js"></script>
+  <script src="import-cv.js"></script>
   <script src="ats.js"></script>
   <script src="script.js"></script>
 </body>

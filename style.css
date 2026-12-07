@@ -33,6 +33,19 @@ body {
 .btn.icon { padding: 3px 8px; font-size: .8rem; }
 .btn.danger { color: #dc2626; }
 
+/* --- Fenêtre d'import --- */
+.modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(15, 23, 42, .45); }
+.modal[hidden] { display: none; }
+.modal-box { width: 100%; max-width: 480px; max-height: 90vh; overflow: auto; padding: 22px; border-radius: 12px; background: #fff; box-shadow: 0 20px 50px rgba(0, 0, 0, .25); }
+.modal-box h2 { font-size: 1.1rem; margin-bottom: 10px; }
+.modal-box p { font-size: .88rem; color: #374151; line-height: 1.45; margin-bottom: 10px; }
+.modal-box ul { list-style: none; display: flex; flex-direction: column; gap: 4px; margin: 0 0 12px; font-size: .88rem; }
+.modal-box li.missing { color: #9ca3af; }
+.modal-box .warn { padding: 8px 10px; border-radius: 6px; background: #fffbeb; color: #92400e; font-size: .8rem; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.spinner { width: 28px; height: 28px; margin: 6px auto 12px; border: 3px solid #e5e7eb; border-top-color: #2563eb; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
 /* --- Mise en page : formulaire à gauche, aperçu à droite --- */
 .layout {
   display: grid;
