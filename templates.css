@@ -7,8 +7,12 @@
 .cv {
   --accent: #2563eb;
   --font: 'Inter', sans-serif;
-  width: 210mm;            /* format A4 */
-  min-height: 297mm;
+  /* Format A4. --zoom (< 1) réduit tout proportionnellement pour tenir sur une page :
+     la mise en page est calculée plus large (210mm / zoom) puis réduite, donc la largeur finale reste 210 mm. */
+  --zoom: 1;
+  zoom: var(--zoom);
+  width: calc(210mm / var(--zoom));
+  min-height: calc(297mm / var(--zoom));
   flex-shrink: 0;
   background: #fff;
   color: #1f2937;
@@ -19,6 +23,8 @@
   overflow: hidden;
 }
 .cv h1, .cv h3, .cv h4, .cv p { margin: 0; }
+/* Mesure de la hauteur réelle du contenu (sans les hauteurs minimales de page) */
+.cv.measuring, .cv.measuring .side { min-height: 0 !important; }
 .cv ul { list-style: none; margin: 0; padding: 0; }
 
 .cv-photo { width: 110px; height: 110px; object-fit: cover; display: block; }
@@ -62,6 +68,13 @@
 .cv-dash li { position: relative; padding-left: 12px; margin-bottom: 1px; }
 .cv-dash li::before { content: '–'; position: absolute; left: 0; color: var(--accent); }
 
+/* Dans les modèles à une colonne, la place ne manque pas en largeur :
+   la rubrique par catégories prend 2 colonnes sur 3, et ses catégories se mettent côte à côte */
+.cols { grid-auto-flow: row dense; }
+.cols .cv-section:has(.cv-cats-list) { grid-column: span 2; }
+.cols .cv-cats-list,
+.tpl-minimaliste .cv-cats-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; align-items: start; }
+
 /* Étiquettes et puces */
 .cv-tags { display: flex; flex-wrap: wrap; gap: 5px; }
 .cv-tags span { padding: 2px 9px; border-radius: 999px; font-size: 8.5pt; border: 1px solid var(--accent); color: var(--accent); }
@@ -72,7 +85,7 @@
 /* ---------- Modèle MODERNE : colonne latérale colorée ---------- */
 .tpl-moderne { display: grid; grid-template-columns: 72mm 1fr; }
 
-.tpl-moderne .side { background: var(--accent); color: #fff; padding: 30px 22px; min-height: 297mm; }
+.tpl-moderne .side { background: var(--accent); color: #fff; padding: 30px 22px; min-height: calc(297mm / var(--zoom)); }
 .tpl-moderne .side .cv-photo { margin: 0 auto 10px; border: 4px solid rgba(255, 255, 255, .35); }
 .tpl-moderne .side h3 {
   font-size: 10pt; text-transform: uppercase; letter-spacing: .12em;
@@ -219,7 +232,7 @@
 
 /* ---------- Modèle SOMBRE : colonne foncée ---------- */
 .tpl-sombre { display: grid; grid-template-columns: 70mm 1fr; }
-.tpl-sombre .side { background: #1f2937; color: #e5e7eb; padding: 30px 22px; min-height: 297mm; }
+.tpl-sombre .side { background: #1f2937; color: #e5e7eb; padding: 30px 22px; min-height: calc(297mm / var(--zoom)); }
 .tpl-sombre .side .cv-photo { margin: 0 auto 10px; border: 3px solid var(--accent); }
 .tpl-sombre .side h3 {
   font-size: 10pt; text-transform: uppercase; letter-spacing: .12em; color: #fff;
@@ -257,7 +270,7 @@
 /* ---------- Modèle COLONNE DROITE : colonne teintée à droite ---------- */
 .tpl-colonne { display: grid; grid-template-columns: 1fr 66mm; }
 .tpl-colonne .main { padding: 38px 28px 36px 40px; }
-.tpl-colonne .side { background: color-mix(in srgb, var(--accent) 9%, white); padding: 36px 22px; min-height: 297mm; }
+.tpl-colonne .side { background: color-mix(in srgb, var(--accent) 9%, white); padding: 36px 22px; min-height: calc(297mm / var(--zoom)); }
 .tpl-colonne .side .cv-photo { width: 120px; height: 120px; margin: 0 auto 8px; }
 .tpl-colonne .cv-name { font-size: 25pt; font-weight: 700; line-height: 1.1; color: #111827; }
 .tpl-colonne .cv-job { font-size: 12pt; color: var(--accent); margin-top: 4px; }

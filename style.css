@@ -196,6 +196,25 @@ select:disabled { opacity: .5; }
   display: flex; justify-content: center; align-items: flex-start;
 }
 
+/* --- Aperçu : indicateur de page et repères de saut de page --- */
+.cv-stage { position: relative; flex-shrink: 0; }
+.fit-status {
+  position: sticky; top: 0; z-index: 5; width: fit-content; margin: -16px auto 12px;
+  padding: 5px 12px; border-radius: 999px; font-size: .8rem; font-weight: 600;
+  background: #dcfce7; color: #166534; box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+}
+.fit-status.shrunk { background: #e0f2fe; color: #075985; }
+.fit-status.over { background: #fee2e2; color: #991b1b; }
+.fit-status:empty { display: none; }
+.page-marks { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; }
+.page-mark {
+  position: absolute; left: -12px; right: -12px; border-top: 2px dashed #ef4444;
+}
+.page-mark span {
+  position: absolute; right: 0; top: -22px; padding: 2px 8px; border-radius: 4px;
+  background: #ef4444; color: #fff; font-size: .72rem; font-weight: 600;
+}
+
 /* --- Petits écrans : le formulaire passe au-dessus de l'aperçu --- */
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; height: auto; }
@@ -212,6 +231,8 @@ select:disabled { opacity: .5; }
   .layout { display: block; height: auto; }
   .preview-wrap { display: block; padding: 0; overflow: visible; }
   .cv { box-shadow: none !important; }
+  .fit-status, .page-marks { display: none !important; }
+  .cv-stage { position: static; }
   .cv-photo.placeholder { display: none !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

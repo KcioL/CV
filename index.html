@@ -84,6 +84,9 @@
               <option value="'Playfair Display', serif">Playfair (élégante)</option>
             </select>
           </label>
+          <label class="check-row full">
+            <input type="checkbox" id="fit-one-page"> Tenir sur une page <small class="field-hint">(réduit un peu la taille si besoin)</small>
+          </label>
           <label class="check-row">
             <input type="checkbox" id="show-photo"> Afficher la photo
           </label>
@@ -115,7 +118,8 @@
           <label class="full">Poste / titre <input type="text" data-personal="jobTitle" placeholder="Reprends l'intitulé exact de l'offre"></label>
           <label>E-mail <input type="email" data-personal="email"></label>
           <label>Téléphone <input type="tel" data-personal="phone"></label>
-          <label class="full">Site web / LinkedIn <input type="text" data-personal="website"></label>
+          <label>Site web / LinkedIn <input type="text" data-personal="website"></label>
+          <label>Permis <input type="text" data-personal="license" placeholder="Ex. : Permis B"></label>
           <label class="full">Adresse <small class="field-hint">(Entrée pour passer à la ligne)</small>
             <textarea data-personal="address" rows="2" class="address-field" placeholder="12 rue des Lilas&#10;64000 Pau"></textarea>
           </label>
@@ -173,7 +177,11 @@
 
     <!-- ========== APERÇU DU CV ========== -->
     <section class="preview-wrap">
-      <div id="cv" class="cv"></div>
+      <div class="cv-stage" id="cv-stage">
+        <div class="fit-status" id="fit-status"></div>
+        <div id="cv" class="cv"></div>
+        <div class="page-marks" id="page-marks"></div>
+      </div>
     </section>
 
   </main>

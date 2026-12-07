@@ -218,7 +218,7 @@ const CvImport = (() => {
 
   const EMAIL_RE = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/;
   const PHONE_RE = /(?:\+\d{1,3}[\s.]?(?:\(0\)\s?)?|\b0)[1-9](?:[\s.-]?\d{2}){4}\b/;
-  const URL_RE = /\b(?:https?:\/\/)?(?:www\.)?(?:linkedin\.com\/[^\s,;]+|github\.com\/[^\s,;]+|[a-z0-9-]+\.(?:dev|io|me|site|fr|com|net|org|eu)(?:\/[^\s,;]*)?)/i;
+  const URL_RE = /\b(?:https?:\/\/)?(?:www\.)?(?:linkedin\.com\/[^\s,;]+|github\.com\/[^\s,;]+|(?:[a-z0-9-]+\.)+(?:dev|io|me|site|fr|com|net|org|eu|app|page)(?:\/[^\s,;]*)?)/i;
   const CONTACT_LABEL_RE = /\b(e-?mail|courriel|t[ée]l[ée]phone|t[ée]l|mobile|portable|linkedin|github|site( web)?|portfolio|adresse)\b\s*:?/gi;
 
   const withoutEmail = s => s.replace(new RegExp(EMAIL_RE.source, 'g'), ' ');
@@ -252,6 +252,7 @@ const CvImport = (() => {
     projects: ['projetspersonnels', 'projetsacademiques', 'projets', 'realisations'],
     volunteer: ['engagementassociatif', 'vieassociative', 'benevolat', 'associatif', 'engagements'],
     misc: ['divers', 'autres'],
+    permis: ['permisdeconduire', 'permis'],
     references: ['references'],
   };
   const HEADING_KEYS = Object.entries(HEADINGS)
@@ -326,13 +327,22 @@ const CvImport = (() => {
         continue;
       }
       // Suite d'une description, même si une ligne courte (entreprise, date) s'est intercalée
-      if (lastDesc && !shortCaps && !ENDS_SENTENCE.test(lastDesc.text) && (startsLower || /[.!?)]$/.test(t))) {
+      // (« Pytorch) » ferme une parenthèse ouverte avant ; « Business intelligence (BI) » est un nouvel élément)
+      const closesParen = /\)$/.test(t) && !t.includes('(');
+      if (lastDesc && !shortCaps && !ENDS_SENTENCE.test(lastDesc.text) && (startsLower || /[.!?]$/.test(t) || closesParen)) {
         lastDesc.text += ' ' + t;
         continue;
       }
       // Phrase coupée (profil…)
       if (prev && !prev.desc && !dateAtStart(prev.text) && (/[,&(/-]$/.test(prev.text) || (startsLower && !shortCaps))) {
         prev.text += ' ' + t;
+        continue;
+      }
+      // Intitulé coupé avec la date intercalée à droite : « Stage développeur … » / « 2025 » / « process »
+      const before = out[out.length - 2];
+      if (prev && dateAtStart(prev.text) && before && !before.desc && !before.bullet && !dateAtStart(before.text) &&
+          startsLower && words(t).length <= 3) {
+        before.text += ' ' + t;
         continue;
       }
       const item = { text: t, bullet: false, desc: isDescLike(t) };
@@ -437,15 +447,19 @@ const CvImport = (() => {
   }
 
   const LEVEL_RE = /\b(A1|A2|B1|B2|C1|C2|langue maternelle|maternelle|natif|native|bilingue|courant|professionnel|interm[ée]diaire|notions?|scolaire|d[ée]butant|avanc[ée]|fluent)\b/i;
+  const LEVEL_START_RE = new RegExp(`^(?:[ée]quivalent|niveau|niv\\.|${LEVEL_RE.source.slice(3, -3)})`, 'i');
   function parseLanguages(rawLines) {
     const langs = [];
-    for (const { text } of mergeContinuations(rawLines)) {
-      const t = stripBullet(text);
+    // Lignes brutes (pas recollées) : dans une colonne, langue et niveau sont souvent sur deux lignes
+    for (const raw of rawLines) {
+      const t = stripBullet(raw);
       if (!t || t.endsWith(':')) continue;
-      // Une ligne qui n'est qu'un niveau (« Courant ») complète la langue précédente
       const last = langs[langs.length - 1];
-      const lv = t.match(LEVEL_RE);
-      if (last && !last.level && lv && lv.index === 0) { last.level = capFirst(t); continue; }
+      // Niveau seul (« Courant », « équivalent B2/C1 ») → complète la langue précédente
+      if (last && !last.level && LEVEL_START_RE.test(t)) { last.level = capFirst(t); continue; }
+      // Suite d'un niveau coupé (« (pratique » / « courante) »)
+      const openParen = last && last.level && /\([^)]*$/.test(last.level);
+      if (last && last.level && (openParen || (/^[a-zà-ÿ(]/.test(t) && !LEVEL_START_RE.test(t)))) { last.level += ' ' + t; continue; }
       // « Anglais : B2, Espagnol : notions » → deux langues
       for (const part of t.split(/[,;•·|](?![^(]*\))/)) {
         const x = part.trim();
@@ -468,19 +482,26 @@ const CvImport = (() => {
   function parseCategories(rawLines) {
     const cats = [];
     let label = null;
-    for (const { text } of mergeContinuations(rawLines)) {
-      const t = stripBullet(text);
-      if (!t) continue;
-      if (t.endsWith(':')) { label = t.slice(0, -1).trim(); continue; }
+    const merged = mergeContinuations(rawLines);
+    const addTo = (name, value) => {
+      const cat = cats.find(c => c.name === name);
+      if (cat) cat.values += (cat.values ? ', ' : '') + value;
+      else cats.push({ name, values: value });
+    };
+    merged.forEach((item, i) => {
+      const t = stripBullet(item.text);
+      if (!t) return;
+      const isListItem = isBullet(item.text);
+      if (t.endsWith(':')) { label = t.slice(0, -1).trim(); return; }
       const colon = t.indexOf(':');
-      if (colon > 0 && colon < 50) cats.push({ name: t.slice(0, colon).trim(), values: t.slice(colon + 1).trim() });
-      else if (label) {
-        const existing = cats.find(c => c.name === label);
-        if (existing) existing.values += (existing.values ? ', ' : '') + t;
-        else cats.push({ name: label, values: t });
-      } else cats.push({ name: '', values: t });
-    }
-    return cats;
+      if (!isListItem && colon > 0 && colon < 50) { cats.push({ name: t.slice(0, colon).trim(), values: t.slice(colon + 1).trim() }); label = null; return; }
+      // « Data science et BDD » puis « – Python », « – R Studio » : libellé suivi d'une liste
+      const next = merged[i + 1];
+      if (!isListItem && next && isBullet(next.text) && words(t).length <= 6) { label = t; addTo(label, ''); return; }
+      if (label) addTo(label, t.replace(/\.$/, ''));
+      else cats.push({ name: '', values: t });
+    });
+    return cats.filter(c => c.values);
   }
 
 
@@ -511,7 +532,7 @@ const CvImport = (() => {
 
   function parse(lines) {
     const result = {
-      personal: { firstName: '', lastName: '', jobTitle: '', email: '', phone: '', address: '', website: '' },
+      personal: { firstName: '', lastName: '', jobTitle: '', email: '', phone: '', address: '', website: '', license: '' },
       summary: '', experiences: [], education: [], skills: [], languages: [], interests: [], customSections: [],
     };
     const p = result.personal;
@@ -539,16 +560,25 @@ const CvImport = (() => {
     let current = { key: 'header', lines: [] };
     buckets.push(current);
     let nameBucket = nameIdx < 0 ? current : null; // les lignes juste sous le nom : titre du poste
-    const PERMIS_RE = /^permis\b/i;
+    const PERMIS_RE = /^permis\s+\S/i; // « Permis B », pas le titre « Permis » seul
     const permis = [];
     // Mots qui terminent un titre coupé sur deux lignes (« EXPÉRIENCES / PROFESSIONNELLES »)
     const HEADING_TAILS = new Set(['professionnelles', 'professionnelle', 'dinteret', 'dinterets', 'interet', 'interets',
       'techniques', 'personnelles', 'utilises', 'informatiques', 'academique', 'academiques', 'scolaire', 'linguistiques',
       'complementaires', 'cles', 'clefs', 'etrangeres']);
     let skip = -1;
+    const MAIN_KEYS = ['profile', 'experiences', 'education', 'projects', 'certifs', 'volunteer'];
+    let lastMain = null;
     lines.forEach((line, i) => {
       if (i <= skip) return;
       const text = line.text;
+      // Nouvelle page : la suite appartient en général à la colonne principale (expériences, formation…),
+      // pas à la dernière rubrique de la colonne latérale (passions, langues…)
+      if (i > 0 && line.page !== lines[i - 1].page && lastMain && !MAIN_KEYS.includes(current.key) && !detectHeading(text)) {
+        current = { key: lastMain.key, lines: [] };
+        buckets.push(current);
+      }
+      if (MAIN_KEYS.includes(current.key)) lastMain = current;
       const next = lines[i + 1]?.text || '';
       if (i === nameIdx) { current = nameBucket = { key: 'header', lines: [] }; buckets.push(current); return; }
       if (line === addressLine || line === streetLine || isContactOnly(text)) return;
@@ -567,6 +597,12 @@ const CvImport = (() => {
       }
       if (heading && skip < i + 1 && HEADING_TAILS.has(letters(next)) && next === next.toUpperCase()) skip = i + 1;
       if (heading) {
+        const ENTRY_KEYS = ['experiences', 'education', 'projects', 'certifs', 'volunteer'];
+        if (heading.content && ENTRY_KEYS.includes(current.key) && words(heading.content).length > 3) {
+          // « Formation : accompagnement des utilisateurs… » dans une expérience = une ligne de description
+          current.lines.push(text);
+          return;
+        }
         if (heading.content) {
           // « Langues : français, anglais » : rubrique sur une seule ligne
           buckets.push({ key: heading.key, lines: [heading.key === 'tools' ? stripBullet(text) : heading.content] });
@@ -647,6 +683,9 @@ const CvImport = (() => {
         case 'interests':
           result.interests.push(...listItems(b.lines).map(name => ({ name })));
           break;
+        case 'permis':
+          for (const t of b.lines) if (stripBullet(t)) permis.push(stripBullet(t));
+          break;
         case 'contact':
         case 'misc':
           for (const t of b.lines) {
@@ -663,7 +702,7 @@ const CvImport = (() => {
         default: break; // références : ignorées
       }
     }
-    if (permis.length) result.customSections.push({ title: 'Permis', type: 'list', items: permis.map(name => ({ name })) });
+    if (permis.length) p.license = [...new Set(permis)].join(', '); // avec les coordonnées, pas en rubrique
     result.summary = result.summary.replace(/\s+/g, ' ').trim();
     result.customSections = result.customSections.filter(s => s.items.length);
     return result;

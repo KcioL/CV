@@ -14,9 +14,10 @@ const EMPTY_STATE = {
   color: '#2563eb',
   font: "'Inter', sans-serif",
   showPhoto: true,
+  fitOnePage: true, // réduire légèrement le CV pour qu'il tienne sur une page
   photoShape: 'round',
   photo: null, // image en "data URL" (reste dans le navigateur)
-  personal: { firstName: '', lastName: '', jobTitle: '', email: '', phone: '', address: '', website: '' },
+  personal: { firstName: '', lastName: '', jobTitle: '', email: '', phone: '', address: '', website: '', license: '' },
   summary: '',
   experiences: [],
   education: [],
@@ -154,6 +155,7 @@ const ICONS = {
   email: '<svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 2v.5l8 5 8-5V6H4zm16 2.8-8 5-8-5V18h16V8.8z"/></svg>',
   phone: '<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.12.37 2.32.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>',
   address: '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',
+  license: '<svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>',
   website: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.95a15.7 15.7 0 0 0-1.38-3.56A8 8 0 0 1 18.9 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14a8.2 8.2 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A8 8 0 0 1 5.08 16zm2.95-8H5.08a8 8 0 0 1 4.33-3.56A15.7 15.7 0 0 0 8.03 8zM12 19.96A14.1 14.1 0 0 1 10.09 16h3.82A14.1 14.1 0 0 1 12 19.96zM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8 8 0 0 1-4.33 3.56zM16.36 14a16.5 16.5 0 0 0 0-4h3.38a8.2 8.2 0 0 1 0 4h-3.38z"/></svg>',
   avatar: '<svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5.33 0-10 2.67-10 6v4h20v-4c0-3.33-4.67-6-10-6z"/></svg>',
 };
@@ -166,8 +168,11 @@ function photoHTML(s) {
   return `<img class="cv-photo ${s.photoShape}" src="${esc(s.photo)}" alt="Photo">`;
 }
 
+// Coordonnées affichées en haut du CV, dans cet ordre
+const CONTACT_FIELDS = ['email', 'phone', 'address', 'website', 'license'];
+
 function contactHTML(s) {
-  const items = ['email', 'phone', 'address', 'website'].filter(k => s.personal[k]);
+  const items = CONTACT_FIELDS.filter(k => (s.personal[k] || '').trim());
   if (!items.length) return '';
   return `<ul class="cv-contact">${items.map(k =>
     `<li>${ICONS[k]}<span>${multiline(s.personal[k].trim())}</span></li>`).join('')}</ul>`;
@@ -232,8 +237,8 @@ function customBody(sec, plain = false) {
   if (sec.type === 'categories') {
     const cats = sec.items.filter(it => it.name || it.values);
     if (!cats.length) return '';
-    // Affichage en ligne : « Catégorie : a, b, c »
-    if (sec.display === 'inline') {
+    // Affichage en ligne : « Catégorie : a, b, c » (toujours en ligne dans le modèle Simple)
+    if (sec.display === 'inline' || plain) {
       return `<ul class="cv-cats">${cats.map(it =>
         `<li>${it.name ? `<strong>${esc(it.name)} :</strong> ` : ''}${esc(it.values)}</li>`).join('')}</ul>`;
     }
@@ -292,7 +297,7 @@ const TEMPLATES = {
 
   ats: { name: 'Simple', ats: true, render: s => {
     const p = s.personal;
-    const contact = ['email', 'phone', 'address', 'website'].map(k => (p[k] || '').trim().replace(/\s*\n\s*/g, ', '))
+    const contact = CONTACT_FIELDS.map(k => (p[k] || '').trim().replace(/\s*\n\s*/g, ', '))
       .filter(Boolean).map(esc).join('  |  ');
     const skills = plainList(s.skills);
     const langs = plainList(s.languages, true);
@@ -493,7 +498,71 @@ function renderCV() {
   cv.style.setProperty('--accent', state.color);
   cv.style.setProperty('--font', state.font);
   cv.innerHTML = TEMPLATES[state.template].render(state);
+  scheduleFit();
 }
+
+/* --- Tenir sur une page ---
+   On cherche la plus grande réduction (de 100 % à 80 %) qui fait tenir le contenu dans une page A4.
+   Pour mesurer, on calcule la mise en page à la largeur 210mm / zoom sans réduction,
+   puis on multiplie la hauteur par le zoom (même résultat que la réduction, mais mesurable partout). */
+const A4_HEIGHT_PX = 297 * 96 / 25.4;
+const MIN_ZOOM = 0.8; // en dessous, le texte devient trop petit pour être lu confortablement
+
+function contentHeightAt(zoom) {
+  cv.style.setProperty('--zoom', 1);
+  cv.style.width = `calc(210mm / ${zoom})`;
+  cv.classList.add('measuring');
+  const h = cv.offsetHeight * zoom;
+  cv.classList.remove('measuring');
+  cv.style.width = '';
+  return h;
+}
+
+function fitToPage() {
+  let zoom = 1;
+  const fits = z => contentHeightAt(z) <= A4_HEIGHT_PX + 0.5;
+  if (state.fitOnePage && !fits(1)) {
+    if (!fits(MIN_ZOOM)) zoom = MIN_ZOOM;
+    else {
+      let lo = MIN_ZOOM, hi = 1;
+      for (let i = 0; i < 8; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+      zoom = Math.floor(lo * 200) / 200; // arrondi à 0,5 % près, vers le bas
+    }
+  }
+  cv.style.setProperty('--zoom', zoom);
+  const height = contentHeightAt(zoom);
+  cv.style.setProperty('--zoom', zoom);
+  const pages = Math.max(1, Math.ceil((height - 0.5) / A4_HEIGHT_PX));
+
+  // Indicateur au-dessus de l'aperçu
+  const status = document.getElementById('fit-status');
+  const percent = Math.round(zoom * 100);
+  if (pages > 1) {
+    status.className = 'fit-status over';
+    status.textContent = state.fitOnePage
+      ? `⚠️ ${pages} pages même réduit à ${percent} % : raccourcis un peu le contenu, ou choisis un modèle à deux colonnes`
+      : `📄 ${pages} pages : coche « Tenir sur une page » pour tout faire tenir sur une page`;
+  } else if (zoom < 1) {
+    status.className = 'fit-status shrunk';
+    status.textContent = `📏 Tient sur 1 page (taille réduite à ${percent} %)`;
+  } else {
+    status.className = 'fit-status';
+    status.textContent = '✅ Tient sur 1 page';
+  }
+
+  // Repères des sauts de page (seulement à l'écran)
+  document.getElementById('page-marks').innerHTML = Array.from({ length: pages - 1 }, (_, i) =>
+    `<div class="page-mark" style="top:${(i + 1) * A4_HEIGHT_PX}px"><span>Page ${i + 2}</span></div>`).join('');
+  document.getElementById('page-marks').style.top = `${cv.offsetTop}px`;
+}
+
+let fitTimer;
+function scheduleFit() {
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(fitToPage, 120);
+}
+// Les polices web changent la hauteur du texte une fois chargées
+document.fonts?.ready.then(() => fitToPage());
 
 // Miniatures : chaque modèle est rendu avec les vraies données, puis réduit.
 function renderTemplatePicker() {
@@ -666,6 +735,7 @@ function syncEditor() {
   document.getElementById('color').value = state.color;
   document.getElementById('font').value = state.font;
   document.getElementById('show-photo').checked = state.showPhoto;
+  document.getElementById('fit-one-page').checked = state.fitOnePage !== false;
   document.getElementById('photo-shape').value = state.photoShape;
   document.getElementById('photo-shape').disabled = !state.showPhoto;
   renderSwatches();
@@ -711,6 +781,8 @@ document.getElementById('color').addEventListener('input', e => {
 });
 
 document.getElementById('font').addEventListener('change', e => { state.font = e.target.value; update(); });
+
+document.getElementById('fit-one-page').addEventListener('change', e => { state.fitOnePage = e.target.checked; fitToPage(); });
 
 // Photo : affichée ou non, forme
 document.getElementById('show-photo').addEventListener('change', e => {
@@ -1010,21 +1082,23 @@ document.getElementById('btn-print').addEventListener('click', () => {
   const previousTitle = document.title;
   const name = `${state.personal.firstName} ${state.personal.lastName}`.trim();
   document.title = name ? `CV ${name}` : 'CV';
+  clearTimeout(fitTimer);
+  fitToPage();
   window.print();
   document.title = previousTitle;
 });
 
 document.getElementById('btn-reset').addEventListener('click', () => {
   if (!confirm('Effacer toutes les informations du CV ?')) return;
-  const { template, color, font, photoShape, showPhoto } = state; // on garde l'apparence choisie
-  state = { ...structuredClone(EMPTY_STATE), template, color, font, photoShape, showPhoto };
+  const { template, color, font, photoShape, showPhoto, fitOnePage } = state; // on garde l'apparence choisie
+  state = { ...structuredClone(EMPTY_STATE), template, color, font, photoShape, showPhoto, fitOnePage };
   syncEditor();
   update();
 });
 
 document.getElementById('btn-example').addEventListener('click', () => {
-  const { template, color, font, photoShape, showPhoto, photo } = state;
-  state = { ...structuredClone(EXAMPLE_STATE), template, color, font, photoShape, showPhoto, photo };
+  const { template, color, font, photoShape, showPhoto, photo, fitOnePage } = state;
+  state = { ...structuredClone(EXAMPLE_STATE), template, color, font, photoShape, showPhoto, photo, fitOnePage };
   syncEditor();
   update();
 });
@@ -1057,16 +1131,27 @@ importModal.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !importModal.hidden) closeModal(); });
 
+// Une rubrique « Permis » (anciennes sauvegardes, imports) devient le champ Permis des coordonnées
+function movePermisToContact() {
+  const idx = state.customSections.findIndex(sec => /^permis/i.test((sec.title || '').trim()) && sec.type === 'list');
+  if (idx === -1) return;
+  const names = state.customSections[idx].items.map(it => (it.name || '').trim()).filter(Boolean);
+  if (!state.personal.license) state.personal.license = names.join(', ');
+  state.customSections.splice(idx, 1);
+}
+
 // Remplace le CV actuel par les données importées (l'apparence choisie est gardée)
 function applyImport(data, keepAppearance = true) {
-  const { template, color, font, photoShape, showPhoto, photo } = state;
-  const appearance = keepAppearance ? { template, color, font, photoShape, showPhoto, photo } : {};
+  const { template, color, font, photoShape, showPhoto, photo, fitOnePage } = state;
+  const appearance = keepAppearance ? { template, color, font, photoShape, showPhoto, photo, fitOnePage } : {};
   const base = structuredClone(EMPTY_STATE);
   state = { ...base, ...appearance, ...data, personal: { ...base.personal, ...(data.personal || {}) } };
   for (const key of ['experiences', 'education', 'skills', 'languages', 'interests', 'customSections']) {
     if (!Array.isArray(state[key])) state[key] = [];
   }
   if (!TEMPLATES[state.template]) state.template = 'moderne';
+  if (state.fitOnePage === undefined) state.fitOnePage = true;
+  movePermisToContact();
   syncEditor();
   update();
 }
